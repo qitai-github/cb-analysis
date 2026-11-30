@@ -879,6 +879,33 @@ def main(argv=None) -> int:
                 _record(trade_date, "stock_capital", "export", "fail",
                         error=str(e), enabled=record_db)
 
+        # Phase 4.97: 可轉債指數 (簡易平均版) → data/cb_index.json 增量加一天
+        #             只在本輪有跑 CB 日交易 (CB_PRICE) 時才做;失敗不擋主流程。
+        if args.skip_json or not any(s["folder_key"] == "CB_PRICE" for s in SOURCES):
+            log("[Phase 4.97] 跳過 可轉債指數 (skip-json 或本輪無 CB_PRICE)")
+        else:
+            log("[Phase 4.97] 可轉債指數 → data/cb_index.json")
+            try:
+                from lib import cb_index as _cbi
+                blob = drive.download(drive.folder_map()["CB_PRICE"],
+                                      f"RSta0113.{trade_date}-C.csv")
+                if blob is None:
+                    raise RuntimeError("Drive 沒有當日 RSta0113")
+                idx_path = REPO_ROOT / "data" / "cb_index.json"
+                idx = _cbi.load(idx_path)
+                if idx["d"] and trade_date < idx["d"][-1]:
+                    log(f"  ℹ️ {trade_date} 早於指數最後一天 {idx['d'][-1]},跳過 (補舊日請跑 build_cb_index.py)")
+                elif _cbi.append_day(idx, trade_date, _cbi.parse_rsta(blob)):
+                    _cbi.save(idx, idx_path, source="RSta0113 (TPEx 轉(交)換公司債日統計)")
+                    log(f"  ✓ {trade_date} 指數 {idx['c'][-1]} / ≥150 {idx['p150'][-1]} 檔 / "
+                        f"破100 {idx['b100'][-1]}/{idx['b100n'][-1]}")
+                    summary["cb_index"] = {"status": "ok", "close": idx["c"][-1]}
+                else:
+                    log("  ℹ️ 當日檔無成交 (假日空殼),不寫入")
+            except Exception as e:  # noqa: BLE001
+                log(f"  ⚠️  可轉債指數更新失敗 (不擋主流程): {e}")
+                summary["cb_index"] = {"status": "fail", "error": str(e)}
+
         # Phase 5: 寫回 JSON
         if args.skip_json:
             log("[Phase 5] --skip-json,JSON 寫回跳過")

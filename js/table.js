@@ -178,6 +178,7 @@ const Table = (() => {
 
     const container = document.getElementById(containerId);
     if (typeof ScatterView !== 'undefined') ScatterView.destroy();
+    if (typeof CbIndexView !== 'undefined') CbIndexView.destroy();
     container.innerHTML = '';
 
     // === CB / 分布圖分頁攤平成逐檔 CB,股票分頁保持原樣 ===
@@ -190,7 +191,7 @@ const Table = (() => {
 
     const tabs = document.createElement('div');
     tabs.className = 'table-folder-tabs';
-    for (const t of [{ k: 'stock', label: '個股' }, { k: 'cb', label: '可轉債' }, { k: 'scatter', label: '分布圖' }, { k: 'daily', label: '日報' }, { k: 'signal', label: '週報' }]) {
+    for (const t of [{ k: 'stock', label: '個股' }, { k: 'cb', label: '可轉債' }, { k: 'scatter', label: '分布圖' }, { k: 'cbindex', label: '指數圖' }, { k: 'daily', label: '日報' }, { k: 'signal', label: '週報' }]) {
       const btn = document.createElement('button');
       btn.className = 'table-folder-tab' + (currentTab === t.k ? ' active' : '');
       btn.textContent = t.label;
@@ -254,6 +255,22 @@ const Table = (() => {
         });
         if (SignalView.isLoaded()) draw();
         else SignalView.loadData().then(draw).catch(() => draw());
+      }
+      return;
+    }
+
+    // === 指數圖分頁:可轉債指數 (data/cb_index.json,與目前篩選無關) ===
+    if (currentTab === 'cbindex') {
+      const panel = document.createElement('div');
+      panel.className = 'table-folder-panel scatter-wrapper';
+      container.appendChild(panel);
+      stats.textContent = '可轉債指數 (簡易平均版)';
+      if (typeof CbIndexView !== 'undefined') {
+        if (CbIndexView.isLoaded()) CbIndexView.render(panel);
+        else {
+          panel.innerHTML = '<div class="scatter-empty">載入中…</div>';
+          CbIndexView.loadData().then(() => CbIndexView.render(panel)).catch(() => CbIndexView.render(panel));
+        }
       }
       return;
     }
