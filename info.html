@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資訊整合系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/info.css">
+  <link rel="stylesheet" href="css/info2.css">
+</head>
+<body>
+  <header class="is-header">
+    <div class="is-header-inner">
+      <div class="is-brand" id="is-brand" title="切換平台">
+        <span class="is-brand-name">資訊整合系統</span>
+        <span class="is-brand-caret">▾</span>
+        <div class="is-platform-menu" id="is-platform-menu">
+          <a href="index.html"><b>CB</b> 可轉債分析平台</a>
+          <a href="info.html" class="on"><b>資</b> 資訊整合系統</a>
+        </div>
+      </div>
+      <nav class="is-nav" id="is-nav">
+        <a data-page="watchlist">自選清單</a>
+        <a data-page="screener">指標篩選</a>
+        <a data-page="market">大盤觀測</a>
+        <a data-page="industry">產業觀測</a>
+        <a data-page="flow">產業動態</a>
+        <a data-page="stocks">個股動態</a>
+      </nav>
+      <button class="is-changelog-btn" id="is-changelog-btn"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> 更新日誌</button>
+    </div>
+  </header>
+
+  <div class="is-wrap">
+    <div class="is-topbar">
+      <div class="is-datebar">
+        <button class="is-date-arrow" id="is-date-prev" title="前一個交易日">◀</button>
+        <span class="is-date" id="is-date">—</span>
+        <button class="is-date-arrow" id="is-date-next" title="下一個交易日">▶</button>
+        <span class="is-weekday" id="is-weekday"></span>
+      </div>
+      <div class="is-search" id="is-search-wrap">
+        <input id="is-search" placeholder="搜尋股票或族群（例如：2330、散熱）" autocomplete="off">
+        <div class="is-search-pop" id="is-search-pop"></div>
+      </div>
+      <div class="is-topbar-right" id="is-topbar-right"></div>
+    </div>
+    <div class="is-notice" id="is-notice" hidden></div>
+    <main id="is-page"><div class="is-loading">資料載入中…</div></main>
+
+    <footer class="is-footer">
+      <div class="is-footer-card">
+        <p><b>【免責聲明】</b> 本站資訊悉採自公開資料，系統所示（含條件篩選、排行、領先期數及各項推估值）皆為公開客觀數據之呈現，無穩定預測之效；本站資訊亦僅供參考，倘有延誤、缺漏，悉以官方公告或公開資料為準，系統不擔保服務無礙；投資風險與盈虧概由使用者自負，本站不負任何賠償之責。</p>
+        <hr>
+        <p><b>資料來源</b>　證交所、櫃買中心、集保結算所、公開資訊觀測站、Yahoo Finance、Wikipedia</p>
+      </div>
+      <div class="is-footer-meta"><span id="is-updated">最後更新 —</span>　｜　金額單位：新台幣億元（另有標示者除外）</div>
+    </footer>
+  </div>
+
+  <div class="is-modal-mask" id="is-modal-mask" hidden>
+    <div class="is-modal" id="is-modal"></div>
+  </div>
+  <div class="is-modal-mask" id="is-modal2-mask" hidden>
+    <div class="is-modal is-modal-sm" id="is-modal2"></div>
+  </div>
+  <div class="is-toast" id="is-toast" hidden></div>
+
+  <script src="js/info/core.js"></script>
+  <script src="js/info/metrics.js"></script>
+  <script src="js/info/charts.js"></script>
+  <script src="js/info/kline.js"></script>
+  <script src="js/info/stock.js"></script>
+  <script src="js/info/pageWatchlist.js"></script>
+  <script src="js/info/pageScreener.js"></script>
+  <script src="js/info/pageMarket.js"></script>
+  <script src="js/info/pageIndustry.js"></script>
+  <script src="js/info/pageFlow.js"></script>
+  <script src="js/info/app.js"></script>
+</body>
+</html>

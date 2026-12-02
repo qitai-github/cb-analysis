@@ -14,10 +14,16 @@
 
   <!-- 頂部導覽 -->
   <header class="header">
-    <div class="header-title">
+    <div class="header-title platform-switch" title="切換平台" onclick="event.stopPropagation();this.classList.toggle('open')">
       <div class="logo">CB</div>
       <span>可轉債分析平台</span>
+      <span class="platform-caret">▾</span>
+      <div class="platform-menu">
+        <a href="index.html" class="on"><b>CB</b> 可轉債分析平台</a>
+        <a href="info.html"><b>資</b> 資訊整合系統</a>
+      </div>
     </div>
+    <script>document.addEventListener('click',function(){var p=document.querySelector('.platform-switch');p&&p.classList.remove('open');});</script>
     <div class="header-tabs">
       <button class="header-tab active" id="tab-cb" onclick="App.switchTab('cb')">CB 分析</button>
       <button class="header-tab" id="tab-etf" onclick="App.switchTab('etf')">ETF 持股</button>

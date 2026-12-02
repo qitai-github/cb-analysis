@@ -1101,6 +1101,76 @@ data/sector_flow.json  ──commit──▶ GH Pages
 - **評估過、暫不做**:五個時間序列矩陣(stockTrading/cbInstitutional/marginTrading/cbDailyTrading/cbBondInstitutional,約 14MB 序列化,占 70%)改成「首頁 lite 版 ~130 天 + 完整歷史按需載入」。構想:pipeline 另產 `all-data-lite.json`,all-data.json 維持完整(它是 GHA 增量資料庫,且 CB 快訊/持股體檢/券商標的等腳本都讀它)。需先用 node 對 lite/full 各跑 `mergeAllData` 逐檔比對列表欄位;補載完整歷史要避免洗掉 stockMap 選取狀態;競拍報告 (auctionView) 用完整 `stock.ohlcv`。
 - **相依提醒**:`scripts/web_stock_list.js`(券商進出標的清單)直接用 node 載入 dataProcessor.js 跑 `mergeAllData`,改 dataProcessor 後要跑 `gen_broker_targets.py` 確認標的數仍一致(目前 188+174=362)。
 
+## 16. 資訊整合系統 ([info.html](../info.html), 2026-12-02 新增)
+
+獨立的第二個平台 (全台股 1,550 檔分類個股,不限 CB 標的)。兩邊用左上角標題切換:
+`index.html`「可轉債分析平台 ▾」選單 ⇄ `info.html`「資訊整合系統 ▾」選單。
+規格來源: `藏鋒資訊整合系統_建置規格與清單.md` (版面/配色依參考站截圖: navy 標題列、米色底、金色強調、襯線字 Noto Serif TC)。
+
+### 16.1 前端 (純 JS,無框架、無 Chart.js)
+| 檔案 | 內容 |
+|---|---|
+| `css/info.css` | 全部樣式 |
+| `js/info/core.js` | 資料載入 (月分片 → 每檔平行陣列 `D.S[code]`)、狀態、自選清單 (localStorage `is_watchlists_v1`)、搜尋、modal、可排序表格 |
+| `js/info/metrics.js` | 所有指標: N 日漲跌、法人買賣超(億)、力道變化、連買賣天數、子產業聚合、領先期數、集保大戶標籤、個股融資維持率、財報指標 (單季=累計相減) |
+| `js/info/charts.js` | SVG 面積走勢 (大盤卡)、canvas 組合圖 (柱+線、雙軸、tooltip) |
+| `js/info/kline.js` | K 線: 日/週/月K、MA、均量、價格/百分比/基準100、趨勢線/水平線/測量/磁鐵、比較 (最多 5 檔)、滾輪縮放、右軸滾輪調 K 棒高度;畫線存 localStorage `is_lines_<code>` |
+| `js/info/stock.js` | 個股頁彈窗: 資金心理 (量價/法人/大戶/融資/新聞)、基本資訊 (營收/利潤率/費用率/EPS/ROE/現金流/盈餘品質/資本支出/資產負債/負債比)、企業價值 (法說 PDF、重訊) |
+| `js/info/page*.js` | 六頁: 自選清單 / 指標篩選 / 大盤觀測 / 產業觀測 / 產業動態+個股動態 (pageFlow 共用) |
+
+- **所有指標都在前端即時算** → 日期 ◀ ▶ 可回看歷史;回看超過已載入範圍會自動多載一個月。
+- 預設載入最近 3 個月分片;個股頁 / 技術面選股會載到 14 個月 (首次較慢,之後瀏覽器快取舊月份)。
+- ⚠ 載入更多月份後 `D.rebuild` 必須把 `IS.state.i` 依日期重新對回 (曾經跳到一年前的日期)。
+- 已驗證與參考站一致: 產業觀測領先期數/四期漲跌、產業動態法人 5 日排行、聯發科 力道「由賣轉買 5 日買 6.3 億/20 日賣 22.8 億」、融資維持率 191%/再跌 32%、大戶「400 張連續 9 週減持」、MMTH 17.6% (原站 17.7%)、S5TH 286/499 (原站 289/502)、當日漲幅>3% 543 檔 (原站 538)。
+
+### 16.2 資料 (`data/info/`,全部由 pipeline 產生,本身就是增量資料庫)
+| 檔案 | 產生 | 內容 |
+|---|---|---|
+| `industry.json` | `build_info_industry.py` | Google Sheet「產業範圍」+「成分股」(公開 CSV 匯出) → 13+1 主產業 / 120 子產業 / 1,550 檔 |
+| `hist/px_YYYYMM.json` `hist/ch_YYYYMM.json` `hist/index.json` | `build_info_hist.py` | Drive 每日 CSV → 月分片: 價量 [開高低收,量(張),金額(萬)];籌碼 [外資,投信,自營(張),資買,資賣,現償,資餘,券餘];另存 `agg` (Σ融資餘額×收盤) 給大盤融資維持率。2025-01 起,~2MB/月 |
+| `market.json` | `build_info_market.py` | 加權/櫃買指數 (TWSE MI_5MINS_HIST / TPEx indexInfo/inx)、上市/上櫃融資金額 (MI_MARGN MS / TPEx margin/balance「融資金(仟元)」)、MMTH |
+| `margin_cost.json` | 同上 | 個股融資維持率 (逐日重播平均成本 + 校正到官方融資金額,融資成數 60%),近 70 日 |
+| `us.json` `us_members.json` | `build_info_us.py` | DIA/SPY/QQQ/SOXX + 指數 + 期貨 + 5 分 K;S5TH/NDTH/費半/MMTH(聯集) 寬度。Yahoo chart/spark API;成分股: 英文 Wiki S&P500、**德文 Wiki NASDAQ-100** (英文版已移除成分表;nasdaq.com API 擋自動化不要用)、英文 Wiki PHLX |
+| `holders.json` | `build_info_holders.py` | 集保 400/1000 張比例、股東人數、總張數 (60 週)。全市場只有 2026-08-21 起的週檔,更早只有 CB 標的 444 檔 |
+| `fundamentals.json` `revenue.json` | `build_info_fundamentals.py` | MOPS 彙總報表 t163sb04/05/20 (2021 起累計值,仟元) + t21sc03 月營收 (2023 起) |
+| `company.json` `profile.json` | `build_info_company.py` | 重訊 (TWSE/TPEx OpenAPI,每檔最新 8 則)、法說會 (MOPS t100sb02_1,PDF 在 mopsov /nas/STR/)、上市櫃日 |
+
+### 16.3 每日自動更新 ([.github/workflows/info-system.yml](../.github/workflows/info-system.yml))
+| 台灣時間 | mode | 做什麼 |
+|---|---|---|
+| 平日 19:05 | close | 產業分類 + 價量/法人分片 + 大盤 + 重訊;每月 1~15 日加月營收 |
+| 平日 21:40 | margin | 分片補融資 + 大盤/個股融資維持率 + 美股盤前報價 |
+| 週二~六 06:40 | us | 美股收盤、寬度 |
+| 週六 10:20 | weekly | 集保 (TDCC 週五深夜發布)、法說會清單、財報補洞 |
+| 每日 20:30 | fin | 財報 (只在公布期: 3/15~4/5、5 月、8 月、11 月) |
+只 commit `data/info/`,push 前 `pull --rebase` (main 每天有 all-data 等在推)。手動: workflow_dispatch `mode=all`。
+
+### 16.4 踩坑 / 限制
+- **mopsov.twse.com.tw 的 SSL**: 部分後端只支援舊 cipher,Python/OpenSSL 3 預設會 `SSLV3_ALERT_HANDSHAKE_FAILURE` (實測預設 0/6 成功) → `ctx.set_ciphers("DEFAULT:@SECLEVEL=1")` + `OP_LEGACY_SERVER_CONNECT` (6/6)。fundamentals / company 兩支都已加。
+- MOPS 彙總報表一次 15 秒~3 分鐘 (timeout 400s),單程序、間隔 5 秒;漏抓的季/月例行執行自動補洞 (過申報期的季寫本機快取 `scripts/cache/info/mops/`)。
+- 彙總報表**沒有資本支出、合約負債** → `scripts/build_info_capex.py` 走 FinMind 逐檔 (`PropertyAndPlantAndEquipment`、`Current/NoncurrentContractLiabilities`,年初累計口徑與 MOPS 一致) → `data/info/capex.json`,匿名額度 ~300 次/時,每次輪替抓最舊的;全市場 XBRL zip 下載只有 ~30KB/s 不可行。台積電等少數公司 FinMind 沒有合約負債欄位 → 顯示「—」。
+- **加權融資維持率要含 ETF**: Drive 的 `MI_MARGN_STOCK` 只有個股 → 另抓 TWSE `MI_MARGN selectType=0099P` (ETF 融資餘額) + `MI_INDEX type=0099P` (ETF 收盤) 加進分子,修正後 12/01 = 172.9%、11/30 = 168.1%,與參考站完全一致 (櫃買 167.8% 也一致)。
+- **全市場擔保維持率（官方）** = 證交所「臺股儀表板」(2026-09-23 上線) API `twse.com.tw/rwd/zh/marginTrading/BFIJ3U_TREND?response=json&days=60&date=YYYYMMDD` 的 `keepRate` (上市+上櫃、融資+融券整戶),一次最多 60 個交易日、資料自 2026-08-03 起;`build_info_market.py fetch_keep_rate()` 往回分段抓 → market.json `keep`。12/01 184.81%、11/30 178.33%,與參考站一致。
+- **MMTH 定義** (對齊參考站 加權 16.2/17.7、櫃買 13.0/15.2): 當天有成交 + 上市滿 200 個交易日 + 200 日均線＝視窗內「有成交日」收盤平均。舊版要求連續 200 日都有收盤 → 冷門上櫃股被排除,櫃買低估約 2 個百分點。
+- **法人金額用股數**: 參考站「法人當日 -6,350 萬」= -22,164 股 × 2865;ch 分片的外資/投信/自營改存「股數/1000」(小數 3 位) 才對得上 (`build_info_hist.py --redo-all` 重建)。個股頁不到 1 億改顯示「萬」。
+- **月營收補洞要看兩個市場**: 舊版只補「整月缺」,上市或上櫃其中一邊 SSL 失敗的月份 (~860~1,000 家) 不會重抓 → 個股營收出現空月;現在 < 1,500 家就重抓,且合併不覆蓋。
+- TPEx 融資總額列名是「融資金(仟元)」;TPEx 公司基本資料 OpenAPI 是英文欄位 (`DateOfListing`)。
+- Drive 有 2 天上市融資檔是壞的 (20260319 回 2017 資料、20260512 空檔),那兩天融資顯示「—」。
+- **與參考站實機比對 (Chrome, 2026-12-02) 確認的定義**:
+  - 營運槓桿 = 營業毛利 ÷ 營業利益 (以 % 顯示;6683 50.8%/30.4% → 167%)
+  - 大戶標籤: 實心「400 張大戶⬇/⬆」= 本週比例變動 ≥ 1 個百分點;外框「連續 N 週減持/增持」= N ≥ 3 (晶豪科、鈺創、愛普與參考站一致)
+  - 子產業當日漲跌: 個股先四捨五入到 0.01% 再平均;N 日漲跌不四捨五入 (各自最貼近,仍可能有 ±0.01% 差)
+  - 法人金額、力道、連買、融資餘額/追繳、集保表格、產業明細 8 格: 抽查全部相同
+- 仍待確認: 條件組之間用 OR、📌=釘選置頂、上櫃也比加權指數、「三盤」(推定: 收盤站上前 3 日最高且量>均量 ▲ / 跌破前 3 日最低 ▼)、盈餘品質=營業現金流÷淨利。
+- 個股頁版型 (css/info2.css `.sk-*`): 米色抬頭、主分頁膠囊、子分頁=錨點 (同頁堆疊、捲動自動標示)、區塊 navy 標題列放控制項、財報表格期間為欄 (最新一欄淺藍底)。
+- 全市場個股新聞: `scripts/build_info_news.py` 讀 Yahoo 股市公開 RSS (`tw.stock.yahoo.com/rss?s=<代號>`),只留提到該股的則數 → `data/info/news.json`。
+- 集保歷史: `backfill_tdcc.py` 逐檔回補 (網站保留 ~51 週) → `build_info_holders.py --tdcc-cache` 併入。
+- **第二輪介面對齊 (2026-12-02, 同 1920 寬視窗實測)**: 頁首 62px/品牌 29px/選單 18px、內容寬 1654px;大盤卡片點開「可縮放大圖」(`C.zoom`: 近 20/60/120 天/全部、滾輪縮放、拖曳、最新值氣泡),小圖只提示「點一下看大圖（可縮放）」;「說明」改成貼按鈕的小框 (定義/計算公式/來源);子產業彈窗「選擇指標」2×2 分組框 + 全選/恢復預設,表格灰表頭、斑馬列、⇅,籌碼表跟基本面同順序 (營收由小到大),拿掉橘底;K 線「大盤族群比較」改成彈窗 (個股 vs 同子產業成員、族群平均＝含本檔所有成員累積報酬平均、所屬市場指數),「比較」改成小框 (輸入代號加入、◉ 顯示/隱藏、× 移除,加入後刻度自動換百分比,清單跨個股共用 `is_kline_cmp`);紅 K 實心、價格不加千分位、成交量獨立刻度;法人/大戶趨勢圖可滾輪縮放 + 復原。
+- **美股寬度 (對齊參考站說明)**: MMTH 母體＝Nasdaq Trader 公布的全美上市清單 (`nasdaqlisted.txt`+`otherlisted.txt`,要用 curl 類 UA,瀏覽器 UA 會 406) 中證券名稱寫明 Common Stock/Shares、非 ETF/測試代號、收盤 > 2 美元、上市滿 200 個交易日 (~3,570 檔);費半分母固定 30。實測 11/30 40.8% (參考站 42.4%)、12/01 40.6% (參考站盤中 41.0%)。指數卡主數字＝指數 (^DJI…),分時取指數 5 分線、x 軸＝正規盤 (台灣時間冬令 22:30～05:00),下列 ETF、期貨。
+- 參考站「測試介面｜探針卡」的族群比較多列了尖點 (8021),使用者 Sheet 把尖點放在 PCB 設備與耗材 → 以 Sheet 為準,族群平均因此不同 (-1.6% vs -4.5%)。
+- 參考站子產業彈窗「當季」仍顯示 2026Q2 (資料未更新),本站已有 2026Q3。
+- 未做: 盤中分時/即時觸線通知、會員雲端同步 (自選/條件/畫線存瀏覽器 localStorage)、參考站的「最新資訊」頁 (使用者 2026-12-02 決定不做)。
+
 ## 修改本檔的時機
 
 加新功能 / 改變現有功能行為時,**順手** 更新對應段落。檔案位置:
