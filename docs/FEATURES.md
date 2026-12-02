@@ -1138,8 +1138,8 @@ data/sector_flow.json  ──commit──▶ GH Pages
 ### 16.3 每日自動更新 ([.github/workflows/info-system.yml](../.github/workflows/info-system.yml))
 | 台灣時間 | mode | 做什麼 |
 |---|---|---|
-| 平日 19:05 | close | 產業分類 + 價量/法人分片 + 大盤 + 重訊;每月 1~15 日加月營收 |
-| 平日 21:40 | margin | 分片補融資 + 大盤/個股融資維持率 + 美股盤前報價 |
+| GAS cbCloudTick:main 鏈最後一棒 (sync-board-watchlist 之後) | close | 產業分類 + 價量/法人分片 + 大盤 + 重訊;每月 1~15 日加月營收 |
+| GAS cbCloudTick:接在 margin-late 之後 | margin | 分片補融資 + 大盤/個股融資維持率 + 美股盤前報價 |
 | 週二~六 06:40 | us | 美股收盤、寬度 |
 | 週六 10:20 | weekly | 集保 (TDCC 週五深夜發布)、法說會清單、財報補洞 |
 | 每日 20:30 | fin | 財報 (只在公布期: 3/15~4/5、5 月、8 月、11 月) |
