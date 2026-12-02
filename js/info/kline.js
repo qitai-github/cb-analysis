@@ -474,14 +474,16 @@
   // ═══ 大盤族群比較 (參考站: 個股 vs 同子產業成員、族群平均、所屬市場指數) ═══
   const PEER_COLORS = ['#5b8fd6', '#e8894a', '#4fb06a', '#e0679a', '#a07ad6', '#c9a23a', '#3fb5c0', '#b8755f', '#7a8a99', '#d1a3c7'];
   const PEER_SOFT = ['#a9c3ea', '#f3c3a1', '#a8d9b5', '#f0b3cc', '#cfb9ee', '#e6d29c', '#a3dbe0', '#dcbcae', '#c2cad2', '#e8cde2'];
-  IS.openGroupCompare = async function (code) {
+  /** opt: { span, idx: 'taiex' (自選清單一律用加權), title: 'sub' (標題改「子產業 走勢比較（n 家）」) } */
+  IS.openGroupCompare = async function (code, opt = {}) {
     const sub = D.subOf(code);
     if (!sub) { U.toast('這檔沒有所屬子產業'); return; }
-    const otc = D.marketLabel(code) === '上櫃';
+    const otc = opt.idx === 'taiex' ? false : D.marketLabel(code) === '上櫃';
     const idxName = otc ? '櫃買指數' : '加權指數';
     const peers = sub.codes.filter((c) => c !== code);
-    const st = { span: 20, from: null, show: new Set([code, 'avg', 'idx']) };
-    const box = IS.modal.open(`<div class="gc-head"><b>${U.esc(D.name(code))} ${code}</b><span class="vs">vs ${U.esc(sub.name)}（${peers.length} 家）</span>
+    const st = { span: opt.span || 20, from: null, show: new Set([code, 'avg', 'idx']) };
+    const ttl = opt.title === 'sub' ? `<b>${U.esc(sub.name)}</b><span class="vs">走勢比較（${sub.codes.length} 家）</span>` : `<b>${U.esc(D.name(code))} ${code}</b><span class="vs">vs ${U.esc(sub.name)}（${peers.length} 家）</span>`;
+    const box = IS.modal.open(`<div class="gc-head">${ttl}
         <span class="gc-seg"><button data-s="intraday" disabled title="尚無盤中分時資料">分時</button><button data-s="5">近 5 日</button><button data-s="10">近 10 日</button><button data-s="20">近 20 日</button><button data-s="c">自訂</button></span>
         <span class="gc-cust" hidden>起 <input type="date" id="gc-from"> <button id="gc-go">套用</button></span>
         <button class="gc-x" title="關閉"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>

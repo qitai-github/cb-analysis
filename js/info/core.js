@@ -243,6 +243,34 @@
       return k < 0;
     },
     remove(code) { const d = WL.data(); d.lists.forEach((l) => (l.codes = l.codes.filter((c) => c !== code))); WL.save(d); },
+    /** 參考站 ☆ 小選單:「加入自選清單」勾選要放進哪幾張清單,可直接新增清單 */
+    pop(anchor, code, onChange) {
+      const old = document.querySelector('.wl-pop'); if (old) { const same = old._code === code && old._anchor === anchor; old.remove(); if (same) return; }
+      const el = document.createElement('div'); el.className = 'wl-pop'; el._code = code; el._anchor = anchor;
+      const paint = () => {
+        const d = WL.data();
+        el.innerHTML = `<div class="t">加入自選清單</div>${d.lists.map((l) => `<label class="${l.codes.includes(code) ? 'on' : ''}"><input type="checkbox" data-l="${l.id}" ${l.codes.includes(code) ? 'checked' : ''}>${U.esc(l.name)}</label>`).join('')}
+          <button class="add" data-new>＋ 新增自選清單</button>`;
+        U.$$('input', el).forEach((x) => (x.onchange = () => {
+          const dd = WL.data(); const l = dd.lists.find((y) => y.id === x.dataset.l);
+          if (x.checked) { if (!l.codes.includes(code)) l.codes.push(code); } else l.codes = l.codes.filter((c) => c !== code);
+          WL.save(dd); U.toast(x.checked ? `已加入「${l.name}」：${code} ${D.name(code)}` : `已從「${l.name}」移除 ${code}`);
+          paint(); done();
+        }));
+        el.querySelector('[data-new]').onclick = () => {
+          const dd = WL.data(); const name = prompt('清單名稱', `清單 ${dd.lists.length + 1}`); if (!name) return;
+          dd.lists.push({ id: 'l' + Date.now(), name, codes: [code] }); WL.save(dd); U.toast(`已建立「${name}」並加入 ${code}`); paint(); done();
+        };
+      };
+      const done = () => { const on = WL.has(code); anchor.classList.toggle('on', on); if (onChange) onChange(on); };
+      paint();
+      document.body.appendChild(el);
+      const r = anchor.getBoundingClientRect();
+      el.style.left = Math.min(window.innerWidth - el.offsetWidth - 8, r.left + window.scrollX) + 'px';
+      el.style.top = r.bottom + window.scrollY + 6 + 'px';
+      const off = (e) => { if (!el.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) { el.remove(); document.removeEventListener('mousedown', off, true); } };
+      setTimeout(() => document.addEventListener('mousedown', off, true), 0);
+    },
   });
 
   // ── 搜尋 ────────────────────────────────────────────────

@@ -18,12 +18,17 @@
   };
   const secList = () => (st.tab === 'basic' ? SECS.basic[st.grp][1] : SECS[st.tab]);
 
-  IS.openStock = async function (code) {
+  /** opt: { tab: 'basic'|'value'|'money', grp, sec } — 自選清單點格子直接跳到對應區塊 (參考站) */
+  IS.openStock = async function (code, opt) {
     if (!D.S[code]) { U.toast('沒有 ' + code + ' 的交易資料'); return; }
     st.code = code;
+    st.goSec = null;
+    if (opt) { if (opt.tab) st.tab = opt.tab; if (opt.grp) st.grp = opt.grp; st.goSec = opt.sec || null; }
     render();
     await Promise.all([D.ensureMonths(Math.min(D.idx.months.length, 14)), D.get('holders', 'holders.json'), D.get('mcost', 'margin_cost.json')]);
     if (st.code === code) render();
+    // 資料到齊後畫面高度才穩定;之後的重畫不再自動捲動
+    setTimeout(() => { if (st.code === code) st.goSec = null; }, 1500);
   };
 
   function render(keepScroll) {
@@ -58,10 +63,10 @@
     const body = box.querySelector('#sk-body');
     box.querySelector('#sk-x').innerHTML = '✕';
     box.querySelector('#sk-x').onclick = () => IS.modal.close();
-    box.querySelector('#sk-star').onclick = (e) => { IS.WL.toggle(code); e.currentTarget.classList.toggle('on', IS.WL.has(code)); };
+    box.querySelector('#sk-star').onclick = (e) => { e.stopPropagation(); IS.WL.pop(e.currentTarget, code); };
     U.$$('[data-goto-sub]', box).forEach((t) => (t.onclick = () => { IS.modal.close(); IS.go('flow', { sub: +t.dataset.gotoSub }); }));
     U.$$('[data-goto-main]', box).forEach((t) => (t.onclick = () => { IS.modal.close(); IS.go('industry', { main: t.dataset.gotoMain }); }));
-    U.$$('[data-tab]', box).forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; render(); }));
+    U.$$('[data-tab]', box).forEach((b) => (b.onclick = () => { st.tab = b.dataset.tab; st.goSec = null; render(); }));
     const grp = box.querySelector('#sk-grp'); if (grp) grp.onchange = () => { st.grp = grp.value; render(); };
     box.querySelector('#sk-top').onclick = () => body.scrollTo({ top: 0, behavior: 'smooth' });
     U.$$('[data-go]', box).forEach((a) => (a.onclick = () => { const sec = box.querySelector('#sk-' + a.dataset.go); body.scrollTo({ top: sec.offsetTop - body.offsetTop - 4, behavior: 'smooth' }); }));
@@ -72,9 +77,15 @@
     });
     const R = st.tab === 'money' ? RMONEY : st.tab === 'value' ? RVALUE : RFUND;
     const run = () => secs.forEach(([id]) => { const h = box.querySelector('#skh-' + id), b = box.querySelector('#skb-' + id); if (h && b) { try { R(id, h, b); } catch (e) { console.error(e); b.innerHTML = `<div class="empty">錯誤：${U.esc(e.message)}</div>`; } } });
-    if (st.tab === 'basic') Promise.all([D.loadFund(), D.get('rev', 'revenue.json')]).then(() => { if (document.getElementById('sk-body') === body) { run(); body.scrollTop = y0; } });
-    else if (st.tab === 'value') D.get('company', 'company.json').then(() => { if (document.getElementById('sk-body') === body) run(); });
-    else { run(); body.scrollTop = y0; }
+    const jump = () => {
+      const sec = st.goSec && box.querySelector('#sk-' + st.goSec);
+      if (!sec) return;
+      body.scrollTop = sec.offsetTop - body.offsetTop - 4;
+      U.$$('[data-go]', box).forEach((a) => a.classList.toggle('on', a.dataset.go === st.goSec));
+    };
+    if (st.tab === 'basic') Promise.all([D.loadFund(), D.get('rev', 'revenue.json')]).then(() => { if (document.getElementById('sk-body') === body) { run(); body.scrollTop = y0; jump(); } });
+    else if (st.tab === 'value') D.get('company', 'company.json').then(() => { if (document.getElementById('sk-body') === body) { run(); jump(); } });
+    else { run(); body.scrollTop = y0; jump(); }
   }
   const rerender = () => render(true);
 

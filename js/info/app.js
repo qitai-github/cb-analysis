@@ -2,8 +2,10 @@
 (function () {
   'use strict';
   const IS = window.IS, U = IS.U, D = IS.D;
-  const PAGES = ['watchlist', 'screener', 'market', 'industry', 'flow', 'stocks'];
+  const PAGES = ['watchlist', 'screener', 'market', 'industry', 'flow', 'stocks', 'latest'];
   const CHANGELOG = [
+    ['2026-12-03', '新增「最新資訊」：政策專區（白宮、IEA、BIS，附中文翻譯）、重大新聞（Seeking Alpha、工商時報、科技新報，標出相關股票與產業）。'],
+    ['2026-12-03', '自選清單改版：漲跌幅可切當日／5／10／20 日並點開走勢比較；觀測項目可自選（營收、法人、大戶、融資券）；每格可點到個股對應區塊；☆ 可選擇加入哪張清單。'],
     ['2026-12-02', '資訊整合系統上線（本地版）：自選清單、指標篩選、大盤觀測、產業觀測、產業動態、個股動態、個股頁。'],
     ['2026-12-02', '資料：全市場價量/法人/融資月分片（2025 起）、集保大戶、MOPS 財報彙總、月營收、重訊、法說會、美股寬度。'],
   ];

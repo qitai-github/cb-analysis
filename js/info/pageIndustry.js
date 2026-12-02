@@ -9,7 +9,7 @@
 
   IS.pages.industry = function (root, args) {
     if (args && args.main) { st.main = args.main; }
-    if (args && args.sub != null) { st.open.add(+args.sub); }
+    if (args && args.sub != null) { st.open.add(+args.sub); if (args.focus) { st.main = 'all'; st.funnel = null; } }
     const i = IS.state.i;
     const pers = M.PERIODS.filter((n) => st.per[n]);
     const mkt = M.mktObj(i);
@@ -62,11 +62,11 @@
       if (open) {
         const mem = s.codes.map((c) => { const o = M.stock(c, i); return Object.assign({ code: c, lead: M.lead(o, [s, mkt], pers) }, o); })
           .sort((a, b) => b.lead - a.lead || (b.r1 || -9) - (a.r1 || -9));
-        html += `<div class="ind-sub">${mem.map((o) => `<div class="ind-grid ind-row">
+        html += `<div class="ind-sub">${mem.map((o, mk) => `<div class="ind-grid ind-row">
           <div></div><div class="nm"><span class="t" style="cursor:pointer" data-stock="${o.code}">${U.esc(D.name(o.code))}</span> <span class="muted">${o.code}</span> <span class="tag mk ${D.marketLabel(o.code) === '上櫃' ? 'otc' : ''}">${D.marketLabel(o.code)}</span> <span class="star ${IS.WL.has(o.code) ? 'on' : ''}" data-star="${o.code}">${IS.WL.has(o.code) ? '★' : '☆'}</span></div>
           <div class="c"><span class="chip glead-${Math.round(o.lead / pers.length * 4)}" style="font-size:13px;min-width:40px">${o.lead}/${pers.length}</span></div>
           ${M.PERIODS.map((n) => `<div class="c">${st.per[n] ? cell(o['r' + n], o['r' + n] != null && s['r' + n] != null && mkt['r' + n] != null && o['r' + n] > s['r' + n] && o['r' + n] > mkt['r' + n], true) : ''}</div>`).join('')}
-          <div class="c"><input type="checkbox" data-cmp="c${o.code}" ${st.cmp.has('c' + o.code) ? 'checked' : ''}></div></div>`).join('')}</div>`;
+          <div class="c"><input type="checkbox" data-cmp="c${o.code}" ${st.cmp.has('c' + o.code) ? 'checked' : ''}>${mk === 0 ? `<button class="ind-all" data-cmpall="${s.i}">全選</button>` : ''}</div></div>`).join('')}</div>`;
       }
       return html;
     }).join('');
@@ -86,7 +86,16 @@
     U.$$('[data-pin]', root).forEach((x) => (x.onclick = () => { const k = +x.dataset.pin; pins.has(k) ? pins.delete(k) : pins.add(k); U.ls(PIN_KEY, [...pins]); IS.render(); }));
     U.$$('[data-pop]', root).forEach((x) => (x.onclick = () => IS.openSub(+x.dataset.pop)));
     U.$$('[data-stock]', root).forEach((x) => (x.onclick = () => IS.openStock(x.dataset.stock)));
-    U.$$('[data-star]', root).forEach((x) => (x.onclick = () => { IS.WL.toggle(x.dataset.star); const on = IS.WL.has(x.dataset.star); x.classList.toggle('on', on); x.textContent = on ? '★' : '☆'; }));
+    U.$$('[data-star]', root).forEach((x) => (x.onclick = (e) => { e.stopPropagation(); IS.WL.pop(x, x.dataset.star, (on) => (x.textContent = on ? '★' : '☆')); }));
+    U.$$('[data-cmpall]', root).forEach((x) => (x.onclick = () => {
+      const s0 = subs.find((s) => s.i === +x.dataset.cmpall); if (!s0) return;
+      const keys = s0.codes.map((c) => 'c' + c); const allOn = keys.every((k) => st.cmp.has(k));
+      keys.forEach((k) => (allOn ? st.cmp.delete(k) : st.cmp.add(k))); IS.render();
+    }));
+    if (args && args.focus && args.sub != null) {
+      const row = root.querySelector(`.ind-row[data-sub="${+args.sub}"]`);
+      if (row) setTimeout(() => { window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 170, behavior: 'smooth' }); row.classList.add('flash'); setTimeout(() => row.classList.toggle('flash', false), 1800); }, 30);
+    }
     U.$$('[data-cmp]', root).forEach((x) => (x.onchange = () => { x.checked ? st.cmp.add(x.dataset.cmp) : st.cmp.delete(x.dataset.cmp); root.querySelector('#ind-cmp').textContent = `比較圖${st.cmp.size ? `（${st.cmp.size}）` : ''}`; }));
     root.querySelector('#ind-cmp').onclick = () => { if (st.cmp.size < 1) { U.toast('先勾選 2 項以上的子產業或個股'); return; } openCompare(); };
     document.addEventListener('click', () => (fm.hidden = true), { once: true });
@@ -158,6 +167,7 @@
     gaugeF: `<svg width="17" height="16" viewBox="0 0 24 22"><path d="M2.5 17a9.5 9.5 0 1 1 19 0" fill="none" stroke="${GOLDI}" stroke-width="3" stroke-linecap="round"/><path d="m12 17 5-6" stroke="${GOLDI}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
     usersF: `<svg width="17" height="16" viewBox="0 0 24 22"><circle cx="9" cy="6.5" r="4" fill="${GOLDI}"/><path d="M1.5 20c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7z" fill="${GOLDI}"/><circle cx="17" cy="7.5" r="3.2" fill="${GOLDI}" opacity=".75"/><path d="M15.5 13.2c4 .2 7 2.7 7 6.8h-4.6c0-2.6-.9-5-2.4-6.8z" fill="${GOLDI}" opacity=".75"/></svg>`,
   }[k] || '');
+  IS.GI = GI;
   IS.openSub = async function (si) {
     const sub = D.ind.subs[si];
     const box = IS.modal.open(`<div class="sp-head"><b>${U.esc(sub.name)}</b><button class="x" id="sp-x"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="sp-body" id="sp-b"><div class="empty">財報載入中…</div></div>`, 2, 'sp');

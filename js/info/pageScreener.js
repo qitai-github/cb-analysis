@@ -290,6 +290,6 @@
     R.groups.forEach((g, k) => cols.push({ k: 'g' + k, label: U.esc(g), cls: 'c', sort: (r) => (r.gok[k] ? 1 : 0), fmt: (r) => (r.gok[k] ? '<span class="tag gold">符合</span>' : '<span class="muted">—</span>') }));
     cols.push({ k: 'add', label: '加入追蹤', cls: 'c', nosort: true, fmt: (r) => `<button class="btn sm" data-stop data-wl="${r.code}">${IS.WL.has(r.code) ? '★' : '＋'}</button>` });
     IS.table(el.querySelector('#scr-tb'), R.rows, cols, { sortKey: 'r1', onRow: (r) => IS.openStock(r.code), maxH: '70vh', empty: '沒有符合的個股',
-      after: (tb) => U.$$('[data-wl]', tb).forEach((b) => (b.onclick = () => { IS.WL.toggle(b.dataset.wl); b.textContent = IS.WL.has(b.dataset.wl) ? '★' : '＋'; })) });
+      after: (tb) => U.$$('[data-wl]', tb).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); IS.WL.pop(b, b.dataset.wl, (on) => (b.textContent = on ? '★' : '＋')); })) });
   }
 })();

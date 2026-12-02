@@ -1169,7 +1169,15 @@ data/sector_flow.json  ──commit──▶ GH Pages
 - **美股寬度 (對齊參考站說明)**: MMTH 母體＝Nasdaq Trader 公布的全美上市清單 (`nasdaqlisted.txt`+`otherlisted.txt`,要用 curl 類 UA,瀏覽器 UA 會 406) 中證券名稱寫明 Common Stock/Shares、非 ETF/測試代號、收盤 > 2 美元、上市滿 200 個交易日 (~3,570 檔);費半分母固定 30。實測 11/30 40.8% (參考站 42.4%)、12/01 40.6% (參考站盤中 41.0%)。指數卡主數字＝指數 (^DJI…),分時取指數 5 分線、x 軸＝正規盤 (台灣時間冬令 22:30～05:00),下列 ETF、期貨。
 - 參考站「測試介面｜探針卡」的族群比較多列了尖點 (8021),使用者 Sheet 把尖點放在 PCB 設備與耗材 → 以 Sheet 為準,族群平均因此不同 (-1.6% vs -4.5%)。
 - 參考站子產業彈窗「當季」仍顯示 2026Q2 (資料未更新),本站已有 2026Q3。
-- 未做: 盤中分時/即時觸線通知、會員雲端同步 (自選/條件/畫線存瀏覽器 localStorage)、參考站的「最新資訊」頁 (使用者 2026-12-02 決定不做)。
+- **自選清單改版 (2026-12-03, 對照參考站 + 介紹影片)** ([js/info/pageWatchlist.js](../js/info/pageWatchlist.js)): 三段表頭 股價 | 漲跌幅 (當日/5/10/20 日切換,個股・子產業・大盤) | 觀測項目 (「＋ 觀測項目」4 組:營收 年/月增率、法人 天數/近 1・5・20 日/外資・投信・自營 5 日、大戶 400/1000 週增減・趨勢・持股比例、融資餘額/融資 5 日增減 (張,增加綠)/融券餘額/券資比;預設 天數 + 400/1000 週增減,新勾的接在最後)。左半固定、觀測項目可橫捲。點格子: 漲跌幅 → 子產業走勢比較 (`IS.openGroupCompare(code,{span,idx:'taiex',title:'sub'})`,一律加權);觀測項目 → 個股頁對應區塊 (`IS.openStock(code,{tab,grp,sec})`);子產業 → 產業觀測展開並捲到該組;★ → 從這張清單移除。月營收成長率先四捨五入到 0.1% 再顯示兩位 (同參考站 +127.00%);大戶趨勢 ≥ 3 週才顯示「連續 N 週增持/減持」。抽查 3661/3443/2454/3105/3491 全部數字與參考站相同。
+- ☆ 小選單 `IS.WL.pop` (產業觀測成員列、個股頁、指標篩選): 「加入自選清單」勾選要放進哪幾張 + 新增清單。產業觀測成員第一列加「全選」(比較圖勾整組)。
+- 已知差異: 參考站自選清單/走勢比較的子產業用「含跨類股」的擴充名單 (例 衛星零組件 11 家,含華通、新復興、同欣電、環德),產業觀測頁才是 7 家;本站分類一檔只歸一個子產業 → 子產業漲跌與參考站自選清單可能不同 (太空經濟 20 日 +12.24% vs +11.98%)。
+- **最新資訊 (2026-12-03 新增)** ([js/info/pageLatest.js](../js/info/pageLatest.js) ← `scripts/build_info_latest.py` → `data/info/latest.json`,close/margin/us 三班都跑): 範圍＝頁首日期往前 5 個交易日。
+  - 政策專區: 白宮 (news/releases/fact-sheets/briefings-statements/articles feed;Releases/Articles→新聞稿、Fact Sheets→重點說明、Briefings & Statements→聲明,Presidential Actions 不收)、IEA (無 RSS:解析 /news、/reports 列表卡片 + sitemap-other 的 /commentaries/ 讀原文取標題日期;只有日期,記 08:00)、BIS (press/cbspeeches/wppubls/FSI/reshub/bisbull RSS → 新聞稿/央行演講/研究/分析)。
+  - 重大新聞: Seeking Alpha (feed.xml + market_currents.xml;category 有代號且非 ETF/基金/配息 → 個股)、工商時報 (rss_web/livenews/ 7 個分類,同標題去重)、科技新報 (technews.tw/feed)。台股標題比對資訊整合系統分類公司名 (最長優先、常用詞公司名要同時有代號、燿→耀 等異體字) → 相關股票 + 主產業,有對到＝個股。
+  - 英文標題用 Google 翻譯公開端點 (`translate.googleapis.com … client=gtx`),偶爾 500 → 退後重試,失敗留給下次;翻好的存檔不重翻。RSS 只給最新幾十則,靠每天三班累積,保留 21 天。
+  - 與參考站差異: IEA 參考站同期 10 則 (含有時間戳的頁面更新,來源不明),本站約 2 則;白宮/BIS 則數相近。
+- 未做: 盤中分時/即時觸線通知、會員雲端同步 (自選/條件/畫線存瀏覽器 localStorage)。
 
 ## 修改本檔的時機
 

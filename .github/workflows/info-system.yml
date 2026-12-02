@@ -7,6 +7,7 @@ name: Info System Data (資訊整合系統)
 #   GAS cbCloudTick (接在 margin-late 後) margin  融資資料 → 分片補融資 + 大盤融資維持率 + 個股維持率 + 美股盤前報價
 #   (close/margin 要等台股當日資料,跟 CB 網站一樣由 GAS 判斷資料已出再 dispatch,見 GoogleAppScript/GitHubCloudSchedule.gs.txt)
 #   週二~六 06:40 (22:40 UTC 前一日) us   美股收盤 → 指數卡 + 200MA 寬度
+#   (close / margin / us 三班都順便跑 build_info_latest.py: 最新資訊 政策專區 + 重大新聞)
 #   週六 10:20  (02:20 UTC)  weekly   集保大戶 (TDCC 週五深夜才發布) + 法說會清單 + 財報補洞 + 資本支出/合約負債輪替 150 檔 (FinMind 額度)
 #   每日 20:30  (12:30 UTC)  fin      財報彙總 (只在財報公布期: 3/15~4/5、5/1~5/31、8/1~8/31、11/1~11/30)
 
@@ -71,6 +72,7 @@ jobs:
           python scripts/build_info_market.py --margin-max 5
           python scripts/build_info_company.py --no-conf
           python scripts/build_info_news.py || true
+          python scripts/build_info_latest.py || true
           DAY=$(TZ=Asia/Taipei date +%-d)
           if [ "$DAY" -le 15 ]; then python scripts/build_info_fundamentals.py --revenue-only || true; fi
 
@@ -84,12 +86,15 @@ jobs:
           python scripts/build_info_hist.py
           python scripts/build_info_market.py --margin-max 10
           python scripts/build_info_us.py --quotes-only || true
+          python scripts/build_info_latest.py || true
 
       - name: US close (美股)
         if: steps.m.outputs.mode == 'us' || steps.m.outputs.mode == 'all'
         env:
           PYTHONUTF8: '1'
-        run: python scripts/build_info_us.py
+        run: |
+          python scripts/build_info_us.py
+          python scripts/build_info_latest.py || true
 
       - name: Weekly (集保 / 法說 / 財報補洞)
         if: steps.m.outputs.mode == 'weekly' || steps.m.outputs.mode == 'all'
