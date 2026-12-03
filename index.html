@@ -140,6 +140,7 @@
             <button class="tech-folder-tab" data-folder="broker">籌碼日報</button>
             <button class="tech-folder-tab" data-folder="revenue">營收</button>
             <button class="tech-folder-tab" data-folder="eps">EPS</button>
+            <button class="tech-folder-tab" data-folder="target">法人目標價</button>
           </div>
 
           <!-- Panel A: 法人買賣 (外資 / 投信 / 自營商) -->
@@ -316,6 +317,16 @@
               <button type="button" class="holder-seg-btn big" id="eps-year-next" title="往後一年">&#9654;</button>
             </div>
             <div class="holder-table-wrap revenue-table-wrap" id="eps-table-wrap"></div>
+          </div>
+
+          <!-- Panel G: 法人目標價 (券商報告目標價,資料 data/target_prices.json) -->
+          <div class="tech-folder-panel hidden" data-panel="target">
+            <div class="tp-summary" id="tp-summary"></div>
+            <div class="tp-list-head">
+              <span class="tp-h">券商報告</span>
+              <span class="holder-ctrl-meta" id="tp-meta"></span>
+            </div>
+            <div class="tp-list" id="tp-list"></div>
           </div>
         </div>
       </div>

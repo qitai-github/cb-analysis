@@ -3429,6 +3429,34 @@ input[type="number"] { -moz-appearance: textfield; }
 .revenue-table thead tr:first-child th:nth-child(3) { border-left: 1px solid rgba(71,85,105,0.5); }
 .revenue-table tbody td:nth-child(2), .revenue-table tbody td:nth-child(5) { border-left: 1px solid rgba(71,85,105,0.35); }
 
+/* ── 法人目標價 tab ── */
+.tech-folder-panel[data-panel="target"] { overflow: hidden; }
+.tp-summary { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tp-summary > .broker-empty { grid-column: 1 / -1; }
+.tp-card { background: rgba(30,41,59,0.7); border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 12px; }
+.tp-card-h { font-size: 12px; font-weight: 700; color: var(--text); border-left: 3px solid #f59e0b; padding-left: 6px; }
+.tp-dim { font-size: 10.5px; font-weight: 400; color: var(--text-dim); }
+.tp-big { font-size: 30px; font-weight: 800; line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tp-sub { font-size: 12px; color: var(--text-muted); }
+.tp-sub b { color: var(--text); }
+.tp-list-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.tp-h { font-size: 12px; font-weight: 700; color: var(--text); border-left: 3px solid #f59e0b; padding-left: 6px; }
+.tp-list { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+.tp-item { background: rgba(30,41,59,0.7); border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 12px; }
+.tp-item-head { display: flex; justify-content: space-between; gap: 10px; }
+.tp-broker { font-size: 14px; font-weight: 700; color: var(--text); }
+.tp-rating { font-size: 10.5px; font-weight: 600; color: #f59e0b; border: 1px solid rgba(245,158,11,0.45); border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; }
+.tp-date { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.tp-pdf { font-size: 10.5px; color: var(--accent); text-decoration: none; border: 1px solid rgba(59,130,246,0.45); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+.tp-pdf:hover { background: rgba(59,130,246,0.15); }
+.tp-nums { display: grid; grid-template-columns: auto auto; gap: 1px 12px; font-size: 12px; align-content: start; }
+.tp-nums > div { display: contents; }
+.tp-nums span { color: var(--text-muted); }
+.tp-nums b { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.tp-text { font-size: 12px; line-height: 1.7; color: var(--text-muted); margin-top: 6px; }
+.tp-text.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tp-more { background: none; border: none; color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 0 0; float: right; }
+
 /* 期貨(名目本金)獨立區塊:標題列與股票表之間 */
 .etf-futures-block {
   border-bottom: 2px solid var(--border);

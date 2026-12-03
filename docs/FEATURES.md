@@ -390,6 +390,20 @@ CB 端：
 - **前端顯示**:同營收 tab 排版,長條圖只顯示目前兩年、可能有負值(虧損季),用紅漲綠跌配色;表格欄位 季 / EPS(元) / QoQ% / YoY%。
 - **負值基期**:`cur/base-1` 在基期為負時方向會反(-0.11→0.32 會算出 -390.9%),所以只有基期 > 0 才顯示百分比;跨正負顯示「轉盈/轉虧」,兩期皆虧顯示「虧損縮小/虧損擴大」(`epsChg()`)。
 
+### 3.1f 法人目標價 tab (券商報告目標價, 2026-12-03 新增)
+
+個股技術分析 modal 第 7 個 tab。[index.html](../index.html) Panel G、[js/app.js renderTargetPanel](../js/app.js)、CSS `.tp-*`。版面參考看盤 App「法人目標」頁。
+
+- **資料來源**:Drive「券商報告」資料夾 (`1UY8w7gbjZGNwRL3ATDvVExU9dcIesI-F`,他人經 LINE Bot 批量上傳,**不是本 repo 管的**),底下每天一個 `YYYY-MM-DD` 子資料夾,放各券商 PDF (2026-12 約 300 個資料夾 / 2.4 萬檔)。service account 讀得到 (連結分享)。
+- **腳本**:`scripts/build_target_prices.py` → `data/target_prices.json` (`{updated, stocks: {code: [{b 券商, d 日期, tp 目標價|null, r 評等, px 報告時股價, s 摘要一句, id Drive檔}]}}`) + `data/target_prices_seen.json` (已處理檔 id,增量用)。
+  - **只處理檔名含已知股號** (`data/stock_names.json`) 的 PDF;盤勢/產業/總經報告直接略過 (約 13k/24k 檔是個股相關)。券商、日期也從檔名解析 (8 碼/6 碼/民國 7 碼日期,都沒有就用資料夾名)。
+  - **純規則抽取,不用 LLM** (GHA 不需額外 secret)。單股報告:前兩頁所有「目標價」錨點投票 (`目標價 X 元`、`12個月目標價 (NT$)`、群益 `3 個月/12 個月`、國票/兆豐「投資評等/目標價」下一行、`TP 230`、英文 `Price target NT$`/`TP to NT$`;「從 X 上修至 Y」取 Y;前次/原/vs 開頭的排除;表頭並列兩數字(前次/本次)降權)。抽不到目標價但有評等也收 (tp=null,只算看多比例)。
+  - **多股晨訊/早報** (檔名多個股號或含早報/晨訊):以股號/股名為起點切段到下一檔表頭,取最靠近的目標價;**同一份文件多檔抽到同值 = 切錯,全丟**。漏抓比誤抓好。
+  - **摘要**:偵測頁面分欄 (字元 x 分布找空白切點) 後,取「含目標價+建議/評等」那句 (不足 60 字補前一句),≤160 字。repo 是 public,只放一句重點 + Drive PDF 連結。
+- **踩坑**:中信字型把數字拆成 `1 5 3 .0 元` → 中信一律合併數字間空白 (其他券商只在大量出現時才合併,避免把「目標價 195 220」併成 195220)。收盤價 regex 要嚴格 (曾把「收盤價 6個月目標價」的 6、「收盤 / 2026」吃成股價,再用比例過濾把正確目標價濾掉)。合庫部分報告只給評等不給目標價;中信「法說摘要」兩者都沒有 → 不收。
+- **前端**:共識目標價 = 近 180 天**每家券商最新一份**的平均 (目標價/目前收盤 不在 0.25~4 倍的不計),最高/最低同口徑;潛在報酬一律對**目前收盤價**;看多% = 同窗口每家最新評等中屬買進類 (Buy/買進/增加持股/強力買進/逢低買進/Outperform/Overweight…) 的比例。下方逐份報告卡片 (券商、評等、日期、目標價、潛在報酬、摘要「更多」展開、PDF 連結)。
+- **排程**:`.github/workflows/target-prices.yml` 每日 12:30 / 20:30 TPE,掃近 7 天資料夾的新檔 (`--days`);首次回補本機跑 `python scripts/build_target_prices.py --full --workers 10` (約 13k PDF、10 程序 ~1.5 小時)。
+
 ### 3.2 CB 技術分析
 
 **標題列**: ◀ CB代號 CB名 ▶,多 CB 時用 tab pills 切換 (active 藍底)
@@ -972,6 +986,7 @@ GAS 先建 0 bytes 空檔,SA 再覆蓋。空檔沒建成只是少一份 Drive �
 | `mops-news.yml` | 每日 14:00 / 18:00 / 23:00 TPE 抓重大訊息 → data/mops_news.json (週六晚班加逐檔補漏) |
 | `tdcc-shareholding.yml` | **每週六 09:10 TPE** 集保股權分散表 → data/shareholding.json (增量 + 自動 commit) |
 | `revenue-fetch.yml` | **每月 1~15 日 20:00 TPE** 個股月營收 + 單季 EPS → data/revenue.json + data/eps.json (TWSE OpenAPI 整批 + FinMind 回補,自動 commit) |
+| `target-prices.yml` | **每日 12:30 / 20:30 TPE** 掃 Drive 券商報告 PDF 抽目標價 → data/target_prices.json (增量,自動 commit,見 3.1f) |
 | `pages-rebuild.yml` | 手動觸發 Pages 重建 (空 commit) |
 
 ### 11.4 環境變數 (`scripts/.env`)

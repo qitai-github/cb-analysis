@@ -802,6 +802,15 @@ const App = (() => {
     scheduleTechRedraw();
   }
   function onTechWheel(e) {
+    // 法人目標價面板:滾輪捲報告清單,不控制上方 K 線時間軸
+    const tpPanel = e.target.closest?.('.tech-folder-panel[data-panel="target"]');
+    if (tpPanel) {
+      if (!e.target.closest('.tp-list')) {          // 在摘要卡片上滾 → 轉給清單捲
+        e.preventDefault();
+        tpPanel.querySelector('.tp-list')?.scrollBy({ top: e.deltaY });
+      }
+      return;                                       // 在清單上 → 交給瀏覽器原生捲動
+    }
     e.preventDefault();
     // Shift + 滾輪 → 左右平移 (一次四分之一個視窗)
     if (e.shiftKey) {
@@ -890,6 +899,8 @@ const App = (() => {
       renderRevenuePanel();
       // EPS tab
       renderEpsPanel();
+      // 法人目標價 tab
+      renderTargetPanel();
     }, 60)));
   }
 
@@ -1207,6 +1218,114 @@ const App = (() => {
       `<tr><th rowspan="2">月</th><th colspan="3">${years[0]}</th><th colspan="3">${years[1]}</th></tr>` +
       `<tr><th>營收(百萬)</th><th>MoM%</th><th>YoY%</th><th>營收(百萬)</th><th>MoM%</th><th>YoY%</th></tr>` +
       `</thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  // ── 法人目標價 tab (券商報告,資料 data/target_prices.json) ────────────────
+  // 由 scripts/build_target_prices.py 掃 Drive「券商報告」每日資料夾的 PDF 抽出:
+  //   {updated, stocks: {code: [{b 券商, d YYYY-MM-DD, tp 目標價, r 評等, px 報告時股價, s 摘要, id Drive檔}]}}
+  // 共識目標價 = 近 TP_WINDOW_DAYS 天內「每家券商最新一份」的平均;最高/最低同口徑。
+  // 潛在報酬一律對「目前收盤價」算 (跟參考 App 一致),不是對報告當時股價。
+  const TP_WINDOW_DAYS = 180;
+  const TP_BULL_RE = /buy|買進|買入|增加持股|強力|優於|outperform|overweight|add|accumulate|trading buy|區間偏多|看好/i;
+  const TP_BEAR_RE = /sell|賣出|減碼|降低持股|劣於|underperform|underweight|reduce/i;
+  let tpData = null;
+
+  async function loadTargetData() {
+    if (tpData) return tpData;
+    try { tpData = await (await fetch('data/target_prices.json')).json(); }
+    catch (e) { tpData = { stocks: {} }; }
+    return tpData;
+  }
+
+  function tpLatestClose() {
+    const o = selectedStock?.ohlcv; if (!o) return null;
+    for (let i = o.length - 1; i >= 0; i--) if (o[i].close != null) return o[i].close;
+    return null;
+  }
+
+  const tpEsc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tpFmtPx = (v) => v == null ? '-' : Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+  async function renderTargetPanel() {
+    if (!selectedStock) return;
+    const sumEl = document.getElementById('tp-summary');
+    const listEl = document.getElementById('tp-list');
+    const metaEl = document.getElementById('tp-meta');
+    if (!sumEl || !listEl) return;
+    bindTargetControls();
+    await loadTargetData();
+    if (!selectedStock) return;
+    const code = String(selectedStock.code);
+    const reps = (tpData.stocks?.[code] || []).slice().sort((a, b) => (b.d || '').localeCompare(a.d || ''));
+    if (metaEl) metaEl.textContent = tpData.updated ? `更新 ${tpData.updated}` : '';
+    if (reps.length === 0) {
+      sumEl.innerHTML = '';
+      listEl.innerHTML = '<div class="broker-empty">尚無券商報告目標價</div>';
+      return;
+    }
+    const close = tpLatestClose();
+    const upside = (tp) => (tp != null && close) ? (tp / close - 1) * 100 : null;
+    const fmtUp = (v) => v == null ? '-' : `${v >= 0 ? '+' : ''}${v.toFixed(2)}%`;
+
+    // 共識:窗口內每家券商最新一份
+    const cutoff = new Date(Date.now() - TP_WINDOW_DAYS * 864e5).toISOString().slice(0, 10);
+    // 目標價離目前股價太遠 (抽取誤判或極舊報告) 不進共識
+    const sane = (r) => r.tp != null && (!close || (r.tp / close > 0.25 && r.tp / close < 4));
+    const latestTp = new Map(), latestRated = new Map();
+    for (const r of reps) {
+      if ((r.d || '') < cutoff) continue;
+      if (sane(r) && !latestTp.has(r.b)) latestTp.set(r.b, r);
+      if (r.r && !latestRated.has(r.b)) latestRated.set(r.b, r);
+    }
+    const pool = [...latestTp.values()];
+    if (pool.length) {
+      const tps = pool.map(r => r.tp);
+      const avg = tps.reduce((a, b) => a + b, 0) / tps.length;
+      const rated = [...latestRated.values()];
+      const bull = rated.filter(r => TP_BULL_RE.test(r.r) && !TP_BEAR_RE.test(r.r)).length;
+      const bullPct = rated.length ? Math.round(bull / rated.length * 100) : null;
+      const up = upside(avg);
+      sumEl.innerHTML =
+        `<div class="tp-card"><div class="tp-card-h">目標價 <span class="tp-dim">(${pool.length} 家券商・近${TP_WINDOW_DAYS}天)</span></div>` +
+        `<div class="tp-big ${cc(up)}">${tpFmtPx(Math.round(avg * 100) / 100)}</div>` +
+        `<div class="tp-sub">最高 <b>${tpFmtPx(Math.max(...tps))}</b>&ensp;最低 <b>${tpFmtPx(Math.min(...tps))}</b></div></div>` +
+        `<div class="tp-card"><div class="tp-card-h">潛在報酬 <span class="tp-dim">(收盤 ${tpFmtPx(close)})</span></div>` +
+        `<div class="tp-big ${cc(up)}">${fmtUp(up)}${up != null ? (up >= 0 ? ' ↑' : ' ↓') : ''}</div>` +
+        `<div class="tp-sub">${bullPct != null ? `<b>${bullPct}%</b> <span class="${bullPct >= 50 ? 'text-up' : 'text-down'}">看多</span>` : '評等不明'}</div></div>`;
+    } else {
+      sumEl.innerHTML = `<div class="broker-empty">近 ${TP_WINDOW_DAYS} 天沒有含目標價的報告,下方為較早報告</div>`;
+    }
+
+    listEl.innerHTML = reps.map(r => {
+      const up = upside(r.tp);
+      const d = r.d ? r.d.slice(0, 10) : '';
+      const pdf = r.id ? `<a class="tp-pdf" href="https://drive.google.com/file/d/${tpEsc(r.id)}/view" target="_blank" rel="noopener" title="開啟報告 PDF">PDF</a>` : '';
+      return `<div class="tp-item">` +
+        `<div class="tp-item-head"><div><div class="tp-broker">${tpEsc(r.b)}${r.r ? ` <span class="tp-rating">${tpEsc(r.r)}</span>` : ''}</div>` +
+        `<div class="tp-date">${tpEsc(d)}${r.px ? ` ・報告時股價 ${tpFmtPx(r.px)}` : ''} ${pdf}</div></div>` +
+        `<div class="tp-nums"><div><span>目標價</span><b class="${cc(up)}">${tpFmtPx(r.tp)}</b></div>` +
+        `<div><span>潛在報酬</span><b class="${cc(up)}">${fmtUp(up)}</b></div></div></div>` +
+        (r.s ? `<div class="tp-text clamp">${tpEsc(r.s)}</div><button type="button" class="tp-more">更多</button>` : '') +
+        `</div>`;
+    }).join('');
+    // 摘要沒被截斷的就不顯示「更多」
+    requestAnimationFrame(() => listEl.querySelectorAll('.tp-text').forEach(t => {
+      const more = t.nextElementSibling;
+      if (more && t.scrollHeight <= t.clientHeight + 2) more.remove();
+    }));
+  }
+
+  function bindTargetControls() {
+    const listEl = document.getElementById('tp-list');
+    if (!listEl || listEl.dataset.bound === '1') return;
+    listEl.dataset.bound = '1';
+    listEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.tp-more');
+      if (!b) return;
+      const t = b.previousElementSibling;
+      const open = t.classList.toggle('clamp');
+      b.textContent = open ? '更多' : '收合';
+    });
   }
 
   // ── EPS tab (單季 EPS QoQ/YoY,資料 data/eps.json) ──────────────────────
