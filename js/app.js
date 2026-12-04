@@ -2727,7 +2727,7 @@ const App = (() => {
     // 更新 tab 按鈕樣式
     // 用 optional chaining:某些 tab 只存在於本機版 index.html (未上線),
     // 缺按鈕時不能讓整個 switchTab 拋錯,否則所有分頁都切不動。
-    for (const t of ['cb', 'etf', 'vcp', 'strength', 'calendar', 'reports', 'sector']) {
+    for (const t of ['cb', 'etf', 'vcp', 'strength', 'calendar', 'reports', 'sector', 'sectorv2']) {
       document.getElementById(`tab-${t}`)?.classList.toggle('active', tab === t);
     }
     // 手機版分頁列可橫滑:把目前分頁捲進可視範圍
@@ -2735,6 +2735,7 @@ const App = (() => {
 
     // 關閉 detail panel
     closeDetail();
+    if (tab !== 'sectorv2' && typeof SectorV2 !== 'undefined') SectorV2.leave();
 
     if (tab === 'cb') {
       buildFilterPanel();
@@ -2751,7 +2752,22 @@ const App = (() => {
       initReportsView();
     } else if (tab === 'sector') {
       await initSectorView();
+    } else if (tab === 'sectorv2') {
+      await initSectorV2View();
     }
+  }
+
+  async function initSectorV2View() {
+    const statusEl = document.getElementById('header-status');
+    if (statusEl) { statusEl.textContent = '載入產業族群 v2 資料...'; statusEl.style.color = ''; }
+    await SectorV2.loadData();
+    SectorV2.mount('filter-panel', 'main-table', {
+      // 有效 CB = stockMap 內 cbs 有列者 (不含只有「預計發行」的標的)
+      cbOf: (code) => { const s = stockMap && stockMap.get(String(code)); return (s && Array.isArray(s.cbs)) ? s.cbs : []; },
+      openStock: (code) => { const s = stockMap && stockMap.get(String(code)); if (s) switchTab('cb').then(() => showDetail(s)); },
+    });
+    const st = SectorV2.getStats();
+    if (statusEl) statusEl.textContent = '產業族群 v2';
   }
 
   let sectorLoaded = false;
@@ -3021,6 +3037,10 @@ const App = (() => {
   };
 })();
 
-document.addEventListener('DOMContentLoaded', App.init);
+document.addEventListener('DOMContentLoaded', async () => {
+  await App.init();
+  // 產業族群 v2 深連結 (#sv2?...) → 資料載入後還原
+  if ((location.hash || '').startsWith('#sv2')) App.switchTab('sectorv2');
+});
 // 開標統計表開著時,← → 切換上一檔 / 下一檔
 document.addEventListener('keydown', App.onAuctionKey);

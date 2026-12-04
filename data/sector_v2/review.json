@@ -1,0 +1,1288 @@
+{
+ "unmappedProducts": [
+  {
+   "label": "電源管理IC",
+   "companies": 4
+  },
+  {
+   "label": "背光模組",
+   "companies": 3
+  },
+  {
+   "label": "顯示驅動IC",
+   "companies": 3
+  },
+  {
+   "label": "HDI",
+   "companies": 3
+  },
+  {
+   "label": "線纜組件",
+   "companies": 3
+  },
+  {
+   "label": "晶圓針測",
+   "companies": 2
+  },
+  {
+   "label": "軟板",
+   "companies": 2
+  },
+  {
+   "label": "儲存設備",
+   "companies": 2
+  },
+  {
+   "label": "錫線",
+   "companies": 2
+  },
+  {
+   "label": "錫棒",
+   "companies": 2
+  },
+  {
+   "label": "PMIC",
+   "companies": 2
+  },
+  {
+   "label": "溫控設備",
+   "companies": 2
+  },
+  {
+   "label": "設計服務",
+   "companies": 2
+  },
+  {
+   "label": "椅",
+   "companies": 2
+  },
+  {
+   "label": "都市更新",
+   "companies": 2
+  },
+  {
+   "label": "爐石粉",
+   "companies": 2
+  },
+  {
+   "label": "建築開發",
+   "companies": 2
+  },
+  {
+   "label": "突波保護器",
+   "companies": 2
+  },
+  {
+   "label": "MLCC",
+   "companies": 2
+  },
+  {
+   "label": "電動工具",
+   "companies": 2
+  },
+  {
+   "label": "設計製造服務",
+   "companies": 2
+  },
+  {
+   "label": "商場經營",
+   "companies": 2
+  },
+  {
+   "label": "建案開發",
+   "companies": 2
+  },
+  {
+   "label": "子公司）",
+   "companies": 2
+  },
+  {
+   "label": "嵌入式主板",
+   "companies": 2
+  },
+  {
+   "label": "邊緣AI運算系統",
+   "companies": 2
+  },
+  {
+   "label": "導光板",
+   "companies": 2
+  },
+  {
+   "label": "AI應用整合",
+   "companies": 2
+  },
+  {
+   "label": "OEM／ODM製造",
+   "companies": 2
+  },
+  {
+   "label": "軟質片材",
+   "companies": 1
+  },
+  {
+   "label": "夾網與壓紋（集團產品）",
+   "companies": 1
+  },
+  {
+   "label": "結構／安全零件",
+   "companies": 1
+  },
+  {
+   "label": "金屬成型製造",
+   "companies": 1
+  },
+  {
+   "label": "精密沖裁",
+   "companies": 1
+  },
+  {
+   "label": "冷鍛",
+   "companies": 1
+  },
+  {
+   "label": "檢具",
+   "companies": 1
+  },
+  {
+   "label": "電動車平台",
+   "companies": 1
+  },
+  {
+   "label": "整車設計製造服務",
+   "companies": 1
+  },
+  {
+   "label": "電動車技術研發",
+   "companies": 1
+  },
+  {
+   "label": "整車及零件製造管理與銷售及系統集成",
+   "companies": 1
+  },
+  {
+   "label": "電動車平台與車型設計開發",
+   "companies": 1
+  },
+  {
+   "label": "CDMS與生產製造管理",
+   "companies": 1
+  },
+  {
+   "label": "後段整合支援",
+   "companies": 1
+  },
+  {
+   "label": "筆電代工",
+   "companies": 1
+  },
+  {
+   "label": "系統組裝EMS",
+   "companies": 1
+  },
+  {
+   "label": "EMS電子製造",
+   "companies": 1
+  },
+  {
+   "label": "少量多樣／Class III／大量生產服務",
+   "companies": 1
+  },
+  {
+   "label": "NOR Flash",
+   "companies": 1
+  },
+  {
+   "label": "NAND Flash",
+   "companies": 1
+  },
+  {
+   "label": "ROM",
+   "companies": 1
+  },
+  {
+   "label": "類比IC晶圓製造",
+   "companies": 1
+  },
+  {
+   "label": "顯示／影像SoC",
+   "companies": 1
+  },
+  {
+   "label": "KGD裸晶",
+   "companies": 1
+  },
+  {
+   "label": "智慧生活產品",
+   "companies": 1
+  },
+  {
+   "label": "AI翻譯耳機",
+   "companies": 1
+  },
+  {
+   "label": "無線充電",
+   "companies": 1
+  },
+  {
+   "label": "垂直整合製造",
+   "companies": 1
+  },
+  {
+   "label": "預燒測試",
+   "companies": 1
+  },
+  {
+   "label": "客製資料中心ASIC",
+   "companies": 1
+  },
+  {
+   "label": "指紋感測器",
+   "companies": 1
+  },
+  {
+   "label": "功率管理IC",
+   "companies": 1
+  },
+  {
+   "label": "NOR／NAND Flash設計",
+   "companies": 1
+  },
+  {
+   "label": "音訊放大與電源管理IC",
+   "companies": 1
+  },
+  {
+   "label": "PC I/O／嵌入式控制IC",
+   "companies": 1
+  },
+  {
+   "label": "USB Type-C控制IC",
+   "companies": 1
+  },
+  {
+   "label": "Sensor Hub／IoT SoC",
+   "companies": 1
+  },
+  {
+   "label": "熱管／均熱板",
+   "companies": 1
+  },
+  {
+   "label": "水冷板",
+   "companies": 1
+  },
+  {
+   "label": "機箱及系統組裝",
+   "companies": 1
+  },
+  {
+   "label": "網路存取設備",
+   "companies": 1
+  },
+  {
+   "label": "多工機",
+   "companies": 1
+  },
+  {
+   "label": "交換機",
+   "companies": 1
+  },
+  {
+   "label": "關鍵通訊網路方案",
+   "companies": 1
+  },
+  {
+   "label": "紅外線元件／模組",
+   "companies": 1
+  },
+  {
+   "label": "HDI／ELIC電路板",
+   "companies": 1
+  },
+  {
+   "label": "多層板",
+   "companies": 1
+  },
+  {
+   "label": "軟硬結合板",
+   "companies": 1
+  },
+  {
+   "label": "DDR模組",
+   "companies": 1
+  },
+  {
+   "label": "SATA及PCIe儲存產品",
+   "companies": 1
+  },
+  {
+   "label": "嵌入式eMMC",
+   "companies": 1
+  },
+  {
+   "label": "SI／ODM設計整合生產",
+   "companies": 1
+  },
+  {
+   "label": "無線模組開發",
+   "companies": 1
+  },
+  {
+   "label": "ABF／BT載板",
+   "companies": 1
+  },
+  {
+   "label": "筆電",
+   "companies": 1
+  },
+  {
+   "label": "科技服務",
+   "companies": 1
+  },
+  {
+   "label": "HBM／Die-to-Die／SoC IP",
+   "companies": 1
+  },
+  {
+   "label": "矽單晶拉晶",
+   "companies": 1
+  },
+  {
+   "label": "暫時性貼合／剝離設備",
+   "companies": 1
+  },
+  {
+   "label": "AC/DC電源管理",
+   "companies": 1
+  },
+  {
+   "label": "DC/DC",
+   "companies": 1
+  },
+  {
+   "label": "CPU扣具",
+   "companies": 1
+  },
+  {
+   "label": "IGBT水冷板",
+   "companies": 1
+  },
+  {
+   "label": "IP整合驗證",
+   "companies": 1
+  },
+  {
+   "label": "子公司EMS電子製造",
+   "companies": 1
+  },
+  {
+   "label": "IC測試（集團）",
+   "companies": 1
+  },
+  {
+   "label": "ECU",
+   "companies": 1
+  },
+  {
+   "label": "微生物資材",
+   "companies": 1
+  },
+  {
+   "label": "運動衣料",
+   "companies": 1
+  },
+  {
+   "label": "針織面料（集團）",
+   "companies": 1
+  },
+  {
+   "label": "卡鉗",
+   "companies": 1
+  },
+  {
+   "label": "助力器",
+   "companies": 1
+  },
+  {
+   "label": "離合器零件",
+   "companies": 1
+  },
+  {
+   "label": "針",
+   "companies": 1
+  },
+  {
+   "label": "裁剪與繡花機刀具",
+   "companies": 1
+  },
+  {
+   "label": "縫紉自動剪線裝置（集團產品）",
+   "companies": 1
+  },
+  {
+   "label": "3C／醫療零件",
+   "companies": 1
+  },
+  {
+   "label": "精密零件加工",
+   "companies": 1
+  },
+  {
+   "label": "銑削加工",
+   "companies": 1
+  },
+  {
+   "label": "治工具",
+   "companies": 1
+  },
+  {
+   "label": "相機／指紋模組",
+   "companies": 1
+  },
+  {
+   "label": "印表機",
+   "companies": 1
+  },
+  {
+   "label": "藍牙音箱與專業音響",
+   "companies": 1
+  },
+  {
+   "label": "MCU／音訊IC",
+   "companies": 1
+  },
+  {
+   "label": "視覺感測IC",
+   "companies": 1
+  },
+  {
+   "label": "硬板",
+   "companies": 1
+  },
+  {
+   "label": "T-CON時序控制IC",
+   "companies": 1
+  },
+  {
+   "label": "NAND Flash應用",
+   "companies": 1
+  },
+  {
+   "label": "電競／工控儲存",
+   "companies": 1
+  },
+  {
+   "label": "功率／低雜訊放大器",
+   "companies": 1
+  },
+  {
+   "label": "營運",
+   "companies": 1
+  },
+  {
+   "label": "海外授權",
+   "companies": 1
+  },
+  {
+   "label": "MMORPG自製研發及營運",
+   "companies": 1
+  },
+  {
+   "label": "MCU",
+   "companies": 1
+  },
+  {
+   "label": "紅外熱成像ISP",
+   "companies": 1
+  },
+  {
+   "label": "感測融合及NPU方案",
+   "companies": 1
+  },
+  {
+   "label": "USB控制IC",
+   "companies": 1
+  },
+  {
+   "label": "PCIe橋接IC",
+   "companies": 1
+  },
+  {
+   "label": "SATA橋接IC",
+   "companies": 1
+  },
+  {
+   "label": "客製ASIC",
+   "companies": 1
+  },
+  {
+   "label": "消費性MCU",
+   "companies": 1
+  },
+  {
+   "label": "混合粉料",
+   "companies": 1
+  },
+  {
+   "label": "飛灰",
+   "companies": 1
+  },
+  {
+   "label": "8位元／32位元MCU",
+   "companies": 1
+  },
+  {
+   "label": "RF SoC MCU",
+   "companies": 1
+  },
+  {
+   "label": "模組組裝",
+   "companies": 1
+  },
+  {
+   "label": "半導體測試代工",
+   "companies": 1
+  },
+  {
+   "label": "晶圓重組",
+   "companies": 1
+  },
+  {
+   "label": "DC-DC／AC-DC電源管理IC",
+   "companies": 1
+  },
+  {
+   "label": "感測／類比IC",
+   "companies": 1
+  },
+  {
+   "label": "相機蓋板",
+   "companies": 1
+  },
+  {
+   "label": "晶圓搬運",
+   "companies": 1
+  },
+  {
+   "label": "AGV／RGV",
+   "companies": 1
+  },
+  {
+   "label": "感測／電源模組",
+   "companies": 1
+  },
+  {
+   "label": "Test Socket／Burn-in Socket",
+   "companies": 1
+  },
+  {
+   "label": "RISC-V／嵌入式CPU核心IP",
+   "companies": 1
+  },
+  {
+   "label": "製造",
+   "companies": 1
+  },
+  {
+   "label": "品牌銷售",
+   "companies": 1
+  },
+  {
+   "label": "資料中心產品",
+   "companies": 1
+  },
+  {
+   "label": "AI運算基礎設施及叢集",
+   "companies": 1
+  },
+  {
+   "label": "烤盤",
+   "companies": 1
+  },
+  {
+   "label": "工具",
+   "companies": 1
+  },
+  {
+   "label": "品牌與通路",
+   "companies": 1
+  },
+  {
+   "label": "精密洗淨",
+   "companies": 1
+  },
+  {
+   "label": "再生處理",
+   "companies": 1
+  },
+  {
+   "label": "精密蝕刻",
+   "companies": 1
+  },
+  {
+   "label": "高精細金屬遮罩研發生產",
+   "companies": 1
+  },
+  {
+   "label": "高速光纜",
+   "companies": 1
+  },
+  {
+   "label": "資料中心互連",
+   "companies": 1
+  },
+  {
+   "label": "客製電子製造服務",
+   "companies": 1
+  },
+  {
+   "label": "智慧功率級SPS",
+   "companies": 1
+  },
+  {
+   "label": "DC-DC轉換器",
+   "companies": 1
+  },
+  {
+   "label": "GaN應用閘極驅動IC",
+   "companies": 1
+  },
+  {
+   "label": "USB／USB-C控制IC",
+   "companies": 1
+  },
+  {
+   "label": "USB4端點IC",
+   "companies": 1
+  },
+  {
+   "label": "電源相關IC",
+   "companies": 1
+  },
+  {
+   "label": "彩色濾光膜製造",
+   "companies": 1
+  },
+  {
+   "label": "微透鏡製程",
+   "companies": 1
+  },
+  {
+   "label": "凳",
+   "companies": 1
+  },
+  {
+   "label": "板材金屬加工及裝配",
+   "companies": 1
+  },
+  {
+   "label": "CoC",
+   "companies": 1
+  },
+  {
+   "label": "巨量轉移整合",
+   "companies": 1
+  },
+  {
+   "label": "TLVR",
+   "companies": 1
+  },
+  {
+   "label": "Inlay設計製造",
+   "companies": 1
+  },
+  {
+   "label": "PET清洗造粒",
+   "companies": 1
+  },
+  {
+   "label": "Whoscall",
+   "companies": 1
+  },
+  {
+   "label": "美玉姨",
+   "companies": 1
+  },
+  {
+   "label": "ScamAdviser",
+   "companies": 1
+  },
+  {
+   "label": "企業防詐／風險服務",
+   "companies": 1
+  },
+  {
+   "label": "AI詐騙偵測及防護",
+   "companies": 1
+  },
+  {
+   "label": "防詐資料服務",
+   "companies": 1
+  },
+  {
+   "label": "ReDriver",
+   "companies": 1
+  },
+  {
+   "label": "ReTimer",
+   "companies": 1
+  },
+  {
+   "label": "PCIe／USB／DisplayPort",
+   "companies": 1
+  },
+  {
+   "label": "工業模組",
+   "companies": 1
+  },
+  {
+   "label": "液冷零組件",
+   "companies": 1
+  },
+  {
+   "label": "工廠稽核及生產品質管理服務",
+   "companies": 1
+  },
+  {
+   "label": "儲存",
+   "companies": 1
+  },
+  {
+   "label": "液冷機櫃",
+   "companies": 1
+  },
+  {
+   "label": "設計製造部署維護",
+   "companies": 1
+  },
+  {
+   "label": "儲存產品",
+   "companies": 1
+  },
+  {
+   "label": "PVD／ALD設備",
+   "companies": 1
+  },
+  {
+   "label": "鍵合／解鍵合設備",
+   "companies": 1
+  },
+  {
+   "label": "智慧床機構",
+   "companies": 1
+  },
+  {
+   "label": "客製化店內展示設備",
+   "companies": 1
+  },
+  {
+   "label": "TCON",
+   "companies": 1
+  },
+  {
+   "label": "軟韌體",
+   "companies": 1
+  },
+  {
+   "label": "工業／醫療／消費電子",
+   "companies": 1
+  },
+  {
+   "label": "技術服務",
+   "companies": 1
+  },
+  {
+   "label": "AI演算法開發",
+   "companies": 1
+  },
+  {
+   "label": "訊號處理",
+   "companies": 1
+  },
+  {
+   "label": "CMP研磨墊",
+   "companies": 1
+  },
+  {
+   "label": "PU彈性體／發泡體",
+   "companies": 1
+  },
+  {
+   "label": "FT／SLT測試分類機",
+   "companies": 1
+  },
+  {
+   "label": "溫度控制設備",
+   "companies": 1
+  },
+  {
+   "label": "AI端點／AD威脅偵測",
+   "companies": 1
+  },
+  {
+   "label": "曝險管理",
+   "companies": 1
+  },
+  {
+   "label": "AI安全產品",
+   "companies": 1
+  },
+  {
+   "label": "健康資訊整合",
+   "companies": 1
+  },
+  {
+   "label": "健檢系統",
+   "companies": 1
+  },
+  {
+   "label": "再生晶圓加工",
+   "companies": 1
+  },
+  {
+   "label": "打線載板",
+   "companies": 1
+  },
+  {
+   "label": "ABF／PP／SiP載板",
+   "companies": 1
+  },
+  {
+   "label": "TFT材料",
+   "companies": 1
+  },
+  {
+   "label": "模組製造",
+   "companies": 1
+  },
+  {
+   "label": "晶圓凸塊服務",
+   "companies": 1
+  },
+  {
+   "label": "智慧裝置與企業運算服務",
+   "companies": 1
+  },
+  {
+   "label": "生物辨識門禁設備",
+   "companies": 1
+  },
+  {
+   "label": "IGBT",
+   "companies": 1
+  },
+  {
+   "label": "可攜式儲存",
+   "companies": 1
+  },
+  {
+   "label": "工業儲存解決方案",
+   "companies": 1
+  },
+  {
+   "label": "運動手套",
+   "companies": 1
+  },
+  {
+   "label": "運動裝備",
+   "companies": 1
+  },
+  {
+   "label": "ODM與品牌",
+   "companies": 1
+  },
+  {
+   "label": "碳纖維冰球桿",
+   "companies": 1
+  },
+  {
+   "label": "代工與品牌",
+   "companies": 1
+  },
+  {
+   "label": "曲棍球桿",
+   "companies": 1
+  },
+  {
+   "label": "運動用品OEM／ODM",
+   "companies": 1
+  },
+  {
+   "label": "床",
+   "companies": 1
+  },
+  {
+   "label": "工業／商業／實驗室／醫療電子秤",
+   "companies": 1
+  },
+  {
+   "label": "電磁屏蔽材料",
+   "companies": 1
+  },
+  {
+   "label": "集團電子秤、天平及稱重儀表",
+   "companies": 1
+  },
+  {
+   "label": "嵌入式板卡",
+   "companies": 1
+  },
+  {
+   "label": "品牌及代工",
+   "companies": 1
+  },
+  {
+   "label": "博弈平台方案",
+   "companies": 1
+  },
+  {
+   "label": "光電元件晶圓製造",
+   "companies": 1
+  },
+  {
+   "label": "單晶圓旋轉設備",
+   "companies": 1
+  },
+  {
+   "label": "批次式酸槽設備",
+   "companies": 1
+  },
+  {
+   "label": "低功耗物件偵測處理器",
+   "companies": 1
+  },
+  {
+   "label": "NAND Flash控制IC",
+   "companies": 1
+  },
+  {
+   "label": "IoT加值服務",
+   "companies": 1
+  },
+  {
+   "label": "PUF硬體安全IP",
+   "companies": 1
+  },
+  {
+   "label": "分散式資料安全儲存",
+   "companies": 1
+  },
+  {
+   "label": "DID身分識別",
+   "companies": 1
+  },
+  {
+   "label": "區塊鏈應用平台",
+   "companies": 1
+  },
+  {
+   "label": "測試治具／切割設備",
+   "companies": 1
+  },
+  {
+   "label": "治具",
+   "companies": 1
+  },
+  {
+   "label": "切割／植球／清洗設備",
+   "companies": 1
+  },
+  {
+   "label": "助焊劑",
+   "companies": 1
+  },
+  {
+   "label": "助焊劑供應",
+   "companies": 1
+  },
+  {
+   "label": "晶圓載具",
+   "companies": 1
+  },
+  {
+   "label": "GaN製程代工",
+   "companies": 1
+  },
+  {
+   "label": "SiC製程代工",
+   "companies": 1
+  },
+  {
+   "label": "半導體微影材料",
+   "companies": 1
+  },
+  {
+   "label": "聚醯亞胺",
+   "companies": 1
+  },
+  {
+   "label": "顯影液",
+   "companies": 1
+  },
+  {
+   "label": "收發模組",
+   "companies": 1
+  },
+  {
+   "label": "1310nm 10G LC-ROSA光接收組件",
+   "companies": 1
+  },
+  {
+   "label": "預燒",
+   "companies": 1
+  },
+  {
+   "label": "雷射加工",
+   "companies": 1
+  },
+  {
+   "label": "危老重建",
+   "companies": 1
+  },
+  {
+   "label": "土地整合",
+   "companies": 1
+  },
+  {
+   "label": "寬能隙元件",
+   "companies": 1
+  },
+  {
+   "label": "承銷相關服務",
+   "companies": 1
+  },
+  {
+   "label": "測試連接介面",
+   "companies": 1
+  },
+  {
+   "label": "POGO PIN",
+   "companies": 1
+  },
+  {
+   "label": "晶圓探測設備",
+   "companies": 1
+  },
+  {
+   "label": "多層壓合代工",
+   "companies": 1
+  },
+  {
+   "label": "半固化片",
+   "companies": 1
+  },
+  {
+   "label": "高頻低損耗材料",
+   "companies": 1
+  },
+  {
+   "label": "生物辨識演算法",
+   "companies": 1
+  },
+  {
+   "label": "Chiplet設計服務（集團）",
+   "companies": 1
+  },
+  {
+   "label": "前段製程零組件",
+   "companies": 1
+  },
+  {
+   "label": "清洗維修",
+   "companies": 1
+  },
+  {
+   "label": "半導體關鍵零件生產",
+   "companies": 1
+  },
+  {
+   "label": "零件翻修",
+   "companies": 1
+  },
+  {
+   "label": "晶粒挑揀／黏晶設備",
+   "companies": 1
+  },
+  {
+   "label": "視覺檢查",
+   "companies": 1
+  },
+  {
+   "label": "晶粒挑揀機與黏晶設備供應",
+   "companies": 1
+  },
+  {
+   "label": "乾燥",
+   "companies": 1
+  },
+  {
+   "label": "曝光",
+   "companies": 1
+  },
+  {
+   "label": "Load Board",
+   "companies": 1
+  },
+  {
+   "label": "Burn-in Board設計開發",
+   "companies": 1
+  },
+  {
+   "label": "Load Board與Probe Card測試解決方案",
+   "companies": 1
+  },
+  {
+   "label": "模擬光源",
+   "companies": 1
+  },
+  {
+   "label": "光電轉換測試",
+   "companies": 1
+  },
+  {
+   "label": "高速檢測光源設備開發（規劃研發不等於已量產）",
+   "companies": 1
+  },
+  {
+   "label": "嵌入式系統方案",
+   "companies": 1
+  },
+  {
+   "label": "空氣品質監測器",
+   "companies": 1
+  },
+  {
+   "label": "Turnkey設計服務",
+   "companies": 1
+  },
+  {
+   "label": "電壓調節器",
+   "companies": 1
+  },
+  {
+   "label": "NAND Flash產品",
+   "companies": 1
+  },
+  {
+   "label": "RAID及NAS儲存系統",
+   "companies": 1
+  },
+  {
+   "label": "TCXO／VCXO／OCXO",
+   "companies": 1
+  },
+  {
+   "label": "原子鐘",
+   "companies": 1
+  },
+  {
+   "label": "時脈及頻率控制產品",
+   "companies": 1
+  },
+  {
+   "label": "石材",
+   "companies": 1
+  },
+  {
+   "label": "高爐石粉銷售",
+   "companies": 1
+  },
+  {
+   "label": "乳品",
+   "companies": 1
+  },
+  {
+   "label": "植物奶",
+   "companies": 1
+  },
+  {
+   "label": "味精與調味料",
+   "companies": 1
+  }
+ ],
+ "unmappedCompanyCount": 1007,
+ "unmappedProductCount": 1534,
+ "referenceOnlyTop": [
+  [
+   "g:148",
+   215
+  ],
+  [
+   "g:156",
+   160
+  ],
+  [
+   "g:194",
+   158
+  ],
+  [
+   "g:157",
+   144
+  ],
+  [
+   "g:096",
+   136
+  ],
+  [
+   "g:188",
+   117
+  ],
+  [
+   "g:080",
+   115
+  ],
+  [
+   "g:180",
+   106
+  ],
+  [
+   "g:004",
+   91
+  ],
+  [
+   "g:049",
+   89
+  ],
+  [
+   "g:153",
+   85
+  ],
+  [
+   "g:036",
+   83
+  ],
+  [
+   "g:193",
+   83
+  ],
+  [
+   "g:079",
+   80
+  ],
+  [
+   "g:060",
+   79
+  ],
+  [
+   "g:088",
+   79
+  ],
+  [
+   "g:010",
+   76
+  ],
+  [
+   "g:200",
+   74
+  ],
+  [
+   "g:165",
+   70
+  ],
+  [
+   "g:032",
+   69
+  ]
+ ]
+}
