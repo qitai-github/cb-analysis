@@ -1105,7 +1105,8 @@ data/sector_flow.json  ──commit──▶ GH Pages
 ### 14b. 產業族群 v2 tab ([js/sectorV2View.js](../js/sectorV2View.js), 2026-10-07 本機實作, 2026-12-04 上線)
 獨立分頁「產業族群 v2」(`#sv2?...`), 原「產業族群」保留。詳細規格/統計口徑/驗收見 [docs/SECTOR_V2.md](SECTOR_V2.md)。
 - 資料 `data/sector_v2/`: `taxonomy.json` (分類, Google Sheet「CB對應個股產業分類」→ `scripts/build_sector_v2.py --fetch`) + `market.json` (近 61 交易日行情, Drive CSV → `scripts/build_sector_v2_market.py`)。
-- **每日自動更新** (2026-12-04 起): 併入 `parse-and-export.yml`, 在 sector flow 之後兩步各自 `continue-on-error`, 跟 all-data 同一個 commit。
+- **行情每日自動更新** (2026-12-04 起): `build_sector_v2_market.py` 併入 `parse-and-export.yml` (sector flow 之後, `continue-on-error`), 跟 all-data 同一個 commit。
+- **分類只手動更新**: 低頻, 使用者通知時才在本機跑 `build_sector_v2.py --fetch` → `build_sector_v2_market.py` → commit。頁面不再標「版本較舊」(原本行情日比分類版本晚 14 天就警告)。
 - 分頁名稱帶日期 (`分類總表_20261005`…), `--fetch` 會自動取 Sheet 內同前綴日期最新那張; 在 Sheet 新增日期分頁即生效, 缺欄則中止不發布。
 - 踩坑: 10/07 實作後一直只在本機 (未 commit、無排程), 行情停在 10/06 兩個月沒人發現。
 

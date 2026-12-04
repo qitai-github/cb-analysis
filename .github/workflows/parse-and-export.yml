@@ -68,14 +68,9 @@ jobs:
           DRIVE_FOLDERS:      ${{ secrets.DRIVE_FOLDERS }}
         run: python scripts/build_sector_flow.py
 
-      # 產業族群 v2 (data/sector_v2/): 分類從 Google Sheet「CB對應個股產業分類」重抓 (自動取各分頁日期最新那張),
-      # 行情讀 Drive 原始 CSV 近 61 交易日。兩步各自 continue-on-error;腳本失敗時不寫檔 = 沿用上次成功的 JSON。
-      - name: Build sector v2 taxonomy (產業族群 v2 分類)
-        continue-on-error: true
-        env:
-          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
-        run: python scripts/build_sector_v2.py --fetch
-
+      # 產業族群 v2 行情 (data/sector_v2/market.json): 讀 Drive 原始 CSV 近 61 交易日。
+      # 分類 (taxonomy.json) 不在這裡更新:低頻,使用者通知時本機跑 build_sector_v2.py --fetch 再 commit。
+      # continue-on-error;腳本失敗時不寫檔 = 沿用上次成功的 JSON。
       - name: Build sector v2 market (產業族群 v2 行情)
         continue-on-error: true
         env:

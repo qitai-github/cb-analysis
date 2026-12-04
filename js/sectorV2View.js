@@ -138,10 +138,9 @@ const SectorV2 = (() => {
 
   // ── 主畫面 ──────────────────────────────────────────────────────
   function versionChips() {
+    // 分類是低頻、使用者通知才手動更新,不跟行情日比新舊 (不標「版本較舊」)
     const cv = tax.manifest.classificationVersion, asOf = mkt && mkt.asOf;
-    let stale = '';
-    if (asOf) { const dd = (a) => Date.UTC(+a.slice(0, 4), +a.slice(4, 6) - 1, +a.slice(6)); if ((dd(asOf) - dd(cv)) / 864e5 > 14) stale = ' <span class="sv2-warn">版本較舊</span>'; }
-    return `<span class="sv2-chip">行情日 ${asOf ? fmtDate(asOf) : '<b class="sv2-amber">不可用</b>'}</span><span class="sv2-chip">分類版本 ${esc(fmtDate(cv))}${stale}</span>`;
+    return `<span class="sv2-chip">行情日 ${asOf ? fmtDate(asOf) : '<b class="sv2-amber">不可用</b>'}</span><span class="sv2-chip">分類版本 ${esc(fmtDate(cv))}</span>`;
   }
   function render() {
     if (!els.main) return;

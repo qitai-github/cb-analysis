@@ -15,7 +15,7 @@
 2. 行情：`python scripts/build_sector_v2_market.py`（與分類獨立）。
 3. 兩個腳本都先在記憶體完成才寫檔；失敗時舊 JSON 原封不動（= 網站繼續用上次成功資料）。回復 = `git checkout -- data/sector_v2/`。
 4. 前端只讀靜態 JSON，沒有任何金鑰。
-5. **每日自動更新**（2026-12-04 起）：`parse-and-export.yml` 在 sector flow 之後跑 `build_sector_v2.py --fetch` 與 `build_sector_v2_market.py`（各自 continue-on-error），`data/sector_v2/` 跟 all-data 同一個 commit。
+5. **行情每日自動更新**（2026-12-04 起）：`parse-and-export.yml` 在 sector flow 之後跑 `build_sector_v2_market.py`（continue-on-error），跟 all-data 同一個 commit。**分類不自動更新**：低頻，使用者通知時才在本機跑步驟 1 再 commit；頁面版本列只顯示分類版本，不標「版本較舊」。
 6. 分頁名稱：`--fetch` 先列出 Sheet 所有分頁，`TABS` 每種取同前綴（`分類總表_`、`產品關係_`、`全量來源檢查_`、`分類規則_`）日期最新那張；`TABS` 內的值只是預設/前綴來源。
 
 ## 歸屬判定（重要）
