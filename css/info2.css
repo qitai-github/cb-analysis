@@ -544,3 +544,34 @@ table.wl-t td.pc:hover span, table.wl-t td[data-go]:hover span { text-decoration
 .lt-stk:hover b { text-decoration: underline; }
 .lt-ind { display: inline-block; background: #f1e6d2; color: #6b5a3a; border-radius: 4px; padding: 0 7px; font-size: 12.5px; margin: 1px 4px 1px 0; white-space: nowrap; }
 .lt-note { font-size: 12.5px; color: #8b9095; padding: 10px 18px 16px; }
+
+/* ── 手機版頁首 (≤ 760px): 品牌+更新日誌一列,功能列獨立一列可左右滑 ── */
+@media (max-width: 760px) {
+  .is-header-inner { flex-wrap: wrap; height: auto; padding: 8px 12px 0; gap: 0 10px; }
+  .is-brand { order: 1; }
+  .is-brand-name { font-size: 21px; white-space: nowrap; }
+  .is-changelog-btn { order: 2; margin-left: auto; font-size: 13px; white-space: nowrap; }
+  .is-nav { order: 3; flex: 0 0 100%; height: 44px; margin-top: 4px; gap: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .is-nav::-webkit-scrollbar { display: none; }
+  .is-nav a { flex: none; white-space: nowrap; font-size: 15.5px; padding: 0 11px; letter-spacing: 0; }
+  .is-platform-menu { top: 36px; }
+  .is-wrap { padding: 10px 12px 24px; }
+  .is-topbar { gap: 10px; margin: 6px 0 12px; }
+  .is-date { font-size: 19px; }
+  .is-search, .is-search input { width: 100%; }
+  #is-search-wrap { flex: 1 1 100%; }
+  #is-search-wrap[style*="hidden"] { display: none; }  /* 大盤觀測/產業動態隱藏全站搜尋: 手機上不要留空白列 */
+  .is-search-pop { width: 100%; }
+  .is-topbar-right { margin-left: 0; flex-wrap: wrap; }
+  /* 產業動態排行: 名稱欄不設最小寬,條狀圖縮短,金額不折行 */
+  .fl-row { grid-template-columns: 28px minmax(0, 1fr) 46px auto; gap: 8px; padding: 8px 2px; }
+  .fl-row > div:last-child { white-space: nowrap; }
+  .flow-col { padding: 12px 10px; }
+  /* 自選清單工具列: 管理清單 / 搜尋 / 加入股票 換到下一列 */
+  .wl-card .wl-bar { padding: 10px 12px; }
+  .wl-bar .right { margin-left: 0; flex: 1 1 100%; flex-wrap: wrap; }
+  .wl-mng, .wl-bar .btn { white-space: nowrap; }
+  .wl-addw { flex: 1 1 140px; }
+  .wl-add { width: 100%; }
+  .wl-tb { margin: 10px 8px; }
+}

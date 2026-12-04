@@ -21,6 +21,9 @@
   IS.render = function (args) {
     const page = IS.state.page;
     U.$$('#is-nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page));
+    // 手機版功能列可左右滑: 把目前這頁捲進畫面
+    const nav = document.getElementById('is-nav'), on = nav && nav.querySelector('a.active');
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, on.offsetLeft - nav.offsetLeft - 24);
     document.getElementById('is-topbar-right').innerHTML = '';
     const root = document.getElementById('is-page');
     const y = window.scrollY;
