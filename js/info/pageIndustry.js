@@ -34,8 +34,8 @@
     const pins = new Set(U.ls(PIN_KEY) || []);
     const flow = st.view === 'flow';
     let subs = M.subs(i).map((s) => Object.assign({}, s, { lead: M.lead(s, [mkt], pers),
-      // 同領先期數時: 各期 (子產業 − 大盤) 的平均越大越前面 (大盤跌時跌得少的不再被排到後面)
-      ex: U.mean(pers.map((n) => (s['r' + n] != null && mkt['r' + n] != null ? s['r' + n] - mkt['r' + n] : null))) }));
+      // 同領先期數時: 勾選的第一個期間 (通常是當日) 贏大盤越多越前面 (參考站實測 12/14: 4/4 依當日漲幅排)
+      ex: s['r' + pers[0]] != null && mkt['r' + pers[0]] != null ? s['r' + pers[0]] - mkt['r' + pers[0]] : null }));
     const cntAll = subs.length;
     if (st.main !== 'all') subs = subs.filter((s) => s.main === st.main);
     const fcnt = {}; subs.forEach((s) => (fcnt[s.lead] = (fcnt[s.lead] || 0) + 1));
@@ -65,7 +65,11 @@
     const cell = (v, win, gold) => `<span class="cell ${win ? (gold ? 'gd' : 'bl') : ''} ${U.cls(v)}">${U.pct(v)}</span>`;
     const fcell = (v, n, big) => `<span class="cell fl ${n === st.fper ? 'bl' : ''} ${U.cls(v)}" data-fper="${n}" ${big ? 'style="font-size:18px"' : ''}>${v == null ? '—' : U.sgn(v, 2)}</span>`;
     const seg = `<span class="ind-view"><button data-view="rs" class="${flow ? '' : 'on'}">相對強弱</button><button data-view="flow" class="${flow ? 'on' : ''}">資金流向</button></span>`;
-    const mainSel = `<select class="ind-mainsel" id="ind-main"><option value="all">主產業：全部（${cntAll}）</option>${mains.map((m) => `<option value="${m.id}" ${st.main === m.id ? 'selected' : ''}>${m.id === '—' ? '其他' : m.id + ' ' + m.name}（${m.subs.length}）</option>`).join('')}</select>`;
+    // 參考站: 選項後面附各主產業的法人買賣超 (資金流向所看的期間,預設 5 日)
+    const allSubs = M.subs(i), FL = st.fper === 1 ? '當日' : `${st.fper}日`;
+    const mainFlow = (id) => U.sum(allSubs.filter((x) => id === 'all' || x.main === id).map((x) => x['i' + st.fper]));
+    const ff = (v) => (v == null ? '' : `　${FL} ${v > 0 ? '+' : v < 0 ? '−' : ''}${U.fmt(Math.abs(v), 2)} 億`);
+    const mainSel = `<select class="ind-mainsel" id="ind-main"><option value="all">主產業：全部（${cntAll}）${ff(D.instOk[i] ? mainFlow('all') : null)}</option>${mains.map((m) => `<option value="${m.id}" ${st.main === m.id ? 'selected' : ''}>${m.id === '—' ? '其他' : m.id + ' ' + m.name}（${m.subs.length}）${ff(D.instOk[i] ? mainFlow(m.id) : null)}</option>`).join('')}</select>`;
     const funnel = flow
       ? `<div class="funnel c"><button class="sortbtn" id="ind-funnel">${FUNNEL} 買賣天數 ${st.fsort.k === 'streak' ? (st.fsort.dir < 0 ? '▼' : '▲') : ''}</button>
           <div class="funnel-menu" id="ind-fmenu" hidden><div data-ff="all" class="${!st.ffun ? 'on' : ''}"><span>全部</span><span>${bcnt.buy + bcnt.sell}</span></div>
