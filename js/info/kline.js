@@ -41,7 +41,7 @@
 
   IS.Kline = function (root, code, opts = {}) {
     const LS_KEY = 'is_lines_' + code;
-    const cfg = Object.assign({ mode: 'day', ma: false, maN: [8, 21, 55], vma: true, vmaN: 20, scale: 'price', magnet: true, tri: true }, U.ls('is_kline_cfg') || {}, opts);
+    const cfg = Object.assign({ mode: 'day', ma: false, maN: [8, 21, 55], vma: true, vmaN: 20, scale: 'price', magnet: true, tri: true, pr: 0.6 }, U.ls('is_kline_cfg') || {}, opts);
     const st = { tool: null, pend: null, lines: U.ls(LS_KEY) || [], measure: null, cmp: (U.ls(CMP_KEY) || []).filter((x) => x && x.code && x.code !== code), yZoom: 1, yOff: 0, hover: -1, start: 0, end: 0, editing: null };
     const cmpOn = () => st.cmp.filter((x) => x.on);
     const saveCmp = () => U.ls(CMP_KEY, st.cmp);
@@ -49,6 +49,7 @@
     let S = null; // 聚合後
     const ico = IS.ico;
     const toolsHtml = `
+        <button class="sk-hbtn kl-fs" data-act="full" title="全螢幕 (再按一次或 Esc 離開)">${ico('expand', 13)}</button>
         <button class="sk-hbtn" data-tool="trend">${ico('line', 13)} 趨勢線</button>
         <button class="sk-hbtn" data-tool="h">${ico('hline', 13)} 水平線</button>
         <button class="sk-hbtn" data-tool="measure">${ico('ruler', 13)} 測量</button>
@@ -76,19 +77,25 @@
       </div>
       <div class="kl-strip" id="kl-info"></div>
       <div class="kl-canvas-wrap"><canvas></canvas>
-        <div class="kl-side"><button data-act="fit" title="顯示全部 K 棒">${ico('expand', 11)}</button><button data-act="full">${ico('expand', 11)} 全螢幕</button><button data-act="reset">${ico('reset', 11)} 復原</button></div></div>
+        <div class="kl-side"><button data-act="center" title="置中：價格重新置中（保留目前的時間範圍）"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v6m0 6v6M8 6l4-3 4 3M8 18l4 3 4-3M5 12h14"/></svg></button><button data-act="reset">${ico('reset', 11)} 復原</button></div></div>
       <div class="sk-foot"><span class="sk-legend" style="margin:0"><span><span style="color:#e86b64">▲</span> 帶量三盤過</span><span><span style="color:#2ea866">▼</span> 三盤破</span></span>
         <button class="sk-mini" data-act="help">▸ 說明</button></div>
       <div class="sk-help" id="kl-help" hidden>畫線：按「趨勢線」，點第一點後線會跟著滑鼠，再點第二點定下來；「水平線」點一下就畫好，之後可拖曳移動。點已畫好的線會跳出編輯框，可改兩個端點的日期與價格或刪除。線段沒畫到今天的，系統順著同一斜率延伸（虛線）。勾「磁鐵」時，點的位置靠近 K 棒開高低收會自動吸附。「測量」在圖上點兩點，看漲跌幅、幾根 K 棒、幾天；「基準100」把畫面最左邊那根當 100；「比較」最多 5 檔疊圖比報酬率；「大盤族群比較」疊加加權指數與所屬子產業平均。滾輪縮放、拖曳移動；在右側價格軸滾輪只改 K 棒高度。<br>▲ 帶量三盤過＝收盤站上前 3 日最高價且成交量大於均量；▼ 三盤破＝收盤跌破前 3 日最低價（參考站未公開定義，此為推定）。價格未還原權息。畫線存在這台電腦的瀏覽器。</div>`;
     if (toolsEl) toolsEl.innerHTML = toolsHtml;
     const wrap = root.querySelector('.kl-canvas-wrap');
     const cv = wrap.querySelector('canvas');
-    const H = opts.height || 560;
+    const H0 = opts.height || 560;
+    let H = H0;
     cv.style.height = H + 'px';
+    // 全螢幕: 高度跟著視窗 (參考站 2026-12-07)
+    const fsBox = () => root.closest('.sk-sec') || root.closest('.md-panel') || root;
+    const fit = () => { H = document.fullscreenElement && document.fullscreenElement.contains(root) ? Math.max(360, window.innerHeight - (root.querySelector('.kl-canvas-wrap').getBoundingClientRect().top - fsBox().getBoundingClientRect().top) - 70) : H0; cv.style.height = H + 'px'; if (S) draw(); };
+    document.addEventListener('fullscreenchange', fit);
+    window.addEventListener('resize', () => { if (document.fullscreenElement) fit(); });
     const dpr = window.devicePixelRatio || 1;
     let G = null; // geometry
 
-    function saveCfg() { U.ls('is_kline_cfg', { mode: cfg.mode, ma: cfg.ma, maN: cfg.maN, vma: cfg.vma, vmaN: cfg.vmaN, scale: cfg.scale, magnet: cfg.magnet, tri: cfg.tri }); }
+    function saveCfg() { U.ls('is_kline_cfg', { mode: cfg.mode, ma: cfg.ma, maN: cfg.maN, vma: cfg.vma, vmaN: cfg.vmaN, scale: cfg.scale, magnet: cfg.magnet, tri: cfg.tri, pr: cfg.pr }); }
     function saveLines() { U.ls(LS_KEY, st.lines); }
     function rebuild(keepView) {
       S = aggregate(raw, cfg.mode);
@@ -119,7 +126,8 @@
     function geom() {
       const W = wrap.clientWidth || 900;
       const padL = 8, padR = cfg.scale === 'pct' ? 70 : 64, padT = 10;
-      const pH = Math.round(H * 0.6), vTop = pH + 14, vH = H - vTop - 24;
+      // 價量分隔線可拖拉 (參考站 2026-12-07);比例記在 cfg.pr
+      const pH = Math.round(H * Math.max(0.35, Math.min(0.85, cfg.pr || 0.6))), vTop = pH + 14, vH = H - vTop - 24;
       const n = st.end - st.start + 1;
       const bw = (W - padL - padR) / n;
       const base = S.c[st.start] || S.c.find((x) => x != null);
@@ -339,15 +347,18 @@
     let drag = null;
     cv.addEventListener('mousedown', (e) => {
       const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (G && Math.abs(y - (G.vTop - 7)) <= 6) { drag = { sep: true }; return; }
       if (st.tool) return;
       const k = hitLine(x, y);
       if (k >= 0 && st.lines[k].type === 'h') { drag = { line: k, y0: y }; return; }
       drag = { x0: x, y0: y, s0: st.start, e0: st.end, off0: st.yOff, axis: x > G.W - G.padR };
     });
-    window.addEventListener('mouseup', () => { if (drag && drag.line != null) saveLines(); drag = null; });
+    window.addEventListener('mouseup', () => { if (drag && drag.line != null) saveLines(); if (drag && drag.sep) saveCfg(); drag = null; });
     cv.addEventListener('mousemove', (e) => {
       const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
       if (!G) return;
+      cv.style.cursor = drag && drag.sep ? 'row-resize' : Math.abs(y - (G.vTop - 7)) <= 6 ? 'row-resize' : '';
+      if (drag && drag.sep) { cfg.pr = Math.max(0.35, Math.min(0.85, (y - 4) / H)); drag.moved = true; draw(); return; }
       if (drag) {
         if (drag.line != null) { st.lines[drag.line].price = G.P(y); drag.moved = true; draw(); return; }
         if (drag.axis || st.yZoom > 1.01) { if (Math.abs(y - drag.y0) > 2) { st.yOff = drag.off0 + (y - drag.y0) / (G.pH - G.padT) * (G.hi - G.lo); drag.moved = true; } }
@@ -429,7 +440,8 @@
       const a = t.dataset.act;
       if (a === 'clear' && st.lines.length && confirm('刪除這檔所有畫線？')) { st.lines = []; saveLines(); draw(); }
       if (a === 'reset') { rebuild(false); }
-      if (a === 'full') { const box = root.closest('.md-panel') || root; if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen && box.requestFullscreen(); }
+      if (a === 'center') { st.yZoom = 1; st.yOff = 0; draw(); }
+      if (a === 'full') { const box = fsBox(); if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen && box.requestFullscreen(); }
       if (a === 'cmp') {
         const pop = (toolsEl || root).querySelector('.kl-cmppop'); pop.hidden = !pop.hidden;
         if (!pop.hidden) { pop.querySelector('.kl-cmpq').focus(); setTimeout(() => document.addEventListener('click', function off(ev) { if (!ev.target.closest('.kl-cmpwrap')) { pop.hidden = true; document.removeEventListener('click', off); } }), 0); }

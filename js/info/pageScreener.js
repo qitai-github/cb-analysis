@@ -112,6 +112,18 @@
     return false;
   }
 
+  /** 個股頁「條件符合紀錄」共用: 一組「我的條件」在第 i 天是否符合 (共同條件全過,且任一條件組全過);基本面條件略過 */
+  IS.scrCheck = {
+    KEY: SAVE_KEY, text, lookback,
+    match(saved, code, i) {
+      const date = D.dates[i];
+      const ok = (c) => c.kind === 'fund' || evalCond(c, code, i, date);
+      if (!saved.common.every(ok)) return false;
+      const gs = saved.groups.filter((g) => g.conds.some((c) => c.kind !== 'fund'));
+      return !gs.length || gs.some((g) => g.conds.every(ok));
+    },
+  };
+
   // ── 狀態 ──
   const st = (IS._scr = IS._scr || { view: 'edit', tab: 'tech', open: { fund: 0, chip: 0, tech: 0, other: 0 }, item: null, common: [], groups: [{ name: 'A 條件組', conds: [] }], target: 'common', result: null, sort: null });
 
@@ -127,11 +139,16 @@
 
   function renderSaved(el) {
     const saved = U.ls(SAVE_KEY) || [];
+    // 參考站 2026-12-05: 我的條件可收合 (點名稱展開/收起完整條件)
+    const openSet = (st.savedOpen = st.savedOpen || new Set());
     el.innerHTML = `<div class="card"><div class="card-head">我的條件 <span class="sub">最多存 5 組</span></div><div class="card-body">${saved.length ? saved.map((s, k) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)">
-        <b>${U.esc(s.name)}</b><span class="muted" style="font-size:13px">${s.common.length + s.groups.reduce((a, g) => a + g.conds.length, 0)} 項條件</span>
-        <span class="muted" style="font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(s.common.map(text).join('、'))}</span>
-        <button class="btn sm primary" data-load="${k}">載入並選股</button><button class="btn sm" data-del="${k}" style="color:var(--up)">刪除</button></div>`).join('') : '<div class="empty">還沒有存起來的條件。到「量化指標」加好條件後按「儲存條件」，最多存 5 組。</div>'}</div></div>`;
+      <div class="scr-sv ${openSet.has(k) ? 'open' : ''}">
+        <div class="scr-sv-h"><button class="scr-sv-t" data-svt="${k}"><span class="car">${openSet.has(k) ? '▾' : '▸'}</span> <b>${U.esc(s.name)}</b></button><span class="muted" style="font-size:13px">${s.common.length + s.groups.reduce((a, g) => a + g.conds.length, 0)} 項條件</span>
+        <span class="muted scr-sv-sum">${openSet.has(k) ? '' : U.esc(s.common.concat(...s.groups.map((g) => g.conds)).map(text).join('、'))}</span>
+        <button class="btn sm primary" data-load="${k}">載入並選股</button><button class="btn sm" data-del="${k}" style="color:var(--up)">刪除</button></div>
+        ${openSet.has(k) ? `<div class="scr-sv-b">${s.common.length ? `<div><span class="lab">共同條件</span>${s.common.map((c) => `<span class="cond-chip">${U.esc(text(c))}</span>`).join('')}</div>` : ''}
+          ${s.groups.filter((g) => g.conds.length).map((g) => `<div><span class="lab">${U.esc(g.name)}</span>${g.conds.map((c) => `<span class="cond-chip">${U.esc(text(c))}</span>`).join('')}</div>`).join('')}</div>` : ''}</div>`).join('') : '<div class="empty">還沒有存起來的條件。到「量化指標」加好條件後按「儲存條件」，最多存 5 組。</div>'}</div></div>`;
+    U.$$('[data-svt]', el).forEach((b) => (b.onclick = () => { const k = +b.dataset.svt; openSet.has(k) ? openSet.delete(k) : openSet.add(k); renderSaved(el); }));
     U.$$('[data-load]', el).forEach((b) => (b.onclick = () => { const s = saved[+b.dataset.load]; st.common = JSON.parse(JSON.stringify(s.common)); st.groups = JSON.parse(JSON.stringify(s.groups)); st.view = 'edit'; IS.render(); run(); }));
     U.$$('[data-del]', el).forEach((b) => (b.onclick = () => { saved.splice(+b.dataset.del, 1); U.ls(SAVE_KEY, saved); IS.render(); }));
   }

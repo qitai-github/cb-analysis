@@ -8,7 +8,7 @@
   const st = { code: null, tab: 'money', grp: 'profit', per: {}, rng: { inst: 40, holder: 40, margin: 0 }, hvis: [true, true, false, false],
     hrate: false, mgVals: 'last5', revMode: 'm', revTbl: 'yoy', showVals: {} };
   const SECS = {
-    money: [['kline', '量價型態', 'candle'], ['inst', '法人買賣', 'bars'], ['holder', '大戶持股', 'users'], ['margin', '融資融券', 'swap'], ['news', '個股新聞', 'news']],
+    money: [['kline', '量價型態', 'candle'], ['inst', '法人買賣', 'bars'], ['holder', '大戶持股', 'users'], ['margin', '融資融券', 'swap'], ['cond', '條件符合紀錄', 'clipboard'], ['news', '個股新聞', 'news']],
     value: [['conf', '財報法說', 'file'], ['mops', '企業重訊', 'bell']],
     basic: {
       profit: ['獲利能力', [['rev', '營收', 'bars'], ['margin', '利潤率', 'pct'], ['opex', '費用率', 'pct'], ['eps', 'EPS', 'coins'], ['roe', '資本報酬', 'growth']]],
@@ -107,17 +107,24 @@
     if (id === 'kline') { IS.Kline(b, code, { toolsEl: h }); return; }
     if (id === 'inst') {
       const o = M.stock(code, i);
-      h.innerHTML = `<span class="sk-datenav"><button data-dn="-1" ${i <= 0 ? 'disabled' : ''}>◀</button>${U.ymdDash(IS.curDate())} <span class="muted">日更</span><button data-dn="1" ${i >= D.dates.length - 1 ? 'disabled' : ''}>▶</button></span>`;
+      const unit = st.instUnit || 'yi', s0 = D.S[code];
+      // 參考站 2026-12-04: 拆成外資、投信,可切換億元、張數
+      const dayV = (j, kind) => { if (!D.instOk[j]) return null; if (unit === 'yi') return M.instDay(code, j, kind); return kind === 'all' ? (s0.f[j] || 0) + (s0.t[j] || 0) + (s0.d[j] || 0) : (s0[kind][j] || 0); };
+      const sumV = (n, kind) => { if (i - n + 1 < 0 || !D.instOk[i]) return null; let x = 0; for (let j = i - n + 1; j <= i; j++) x += dayV(j, kind) || 0; return x; };
+      h.innerHTML = `<span class="sk-unit"><button data-unit="yi" class="${unit === 'yi' ? 'on' : ''}">億</button><button data-unit="lot" class="${unit === 'lot' ? 'on' : ''}">張</button></span><span class="sk-datenav"><button data-dn="-1" ${i <= 0 ? 'disabled' : ''}>◀</button>${U.ymdDash(IS.curDate())} <span class="muted">日更</span><button data-dn="1" ${i >= D.dates.length - 1 ? 'disabled' : ''}>▶</button></span>`;
       U.$$('[data-dn]', h).forEach((x) => (x.onclick = () => { IS.state.i = Math.max(0, Math.min(D.dates.length - 1, i + +x.dataset.dn)); IS.render(); rerender(); }));
+      U.$$('[data-unit]', h).forEach((x) => (x.onclick = () => { st.instUnit = x.dataset.unit; rerender(); }));
       const tag = o.flowTag;
       // 參考站: 不到 1 億改用「萬」(例 -6,350 萬)
-      const yi = (v) => (v == null ? '—' : Math.abs(v) < 1 ? `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.round(Math.abs(v) * 1e4).toLocaleString()} 萬` : `${U.sgn(v)} 億`);
+      const yi0 = (v) => (v == null ? '—' : Math.abs(v) < 1 ? `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.round(Math.abs(v) * 1e4).toLocaleString()} 萬` : `${U.sgn(v)} 億`);
+      const yi = unit === 'yi' ? yi0 : (v) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '-' : ''}${U.int(Math.abs(v))} 張`);
+      const subl = (n) => `<div class="sk-sub2"><span>外資 <b class="${U.cls(sumV(n, 'f'))}">${yi(sumV(n, 'f'))}</b></span><span>投信 <b class="${U.cls(sumV(n, 't'))}">${yi(sumV(n, 't'))}</b></span></div>`;
       const badge = (dir, txt) => `<span class="sk-badge ${dir > 0 ? 'up' : dir < 0 ? 'down' : 'flat'}">${txt}</span>`;
       b.innerHTML = `
         <div class="sk-sum">
-          <div><div class="k">法人當日買賣超</div><div class="v ${U.cls(o.i1)}">${yi(o.i1)}</div><div class="s">佔成交金額 ${o.amt ? U.pct(o.i1 / o.amt, 1) : '—'}</div></div>
-          <div><div class="k">近 5 日買賣超</div><div class="v ${U.cls(o.i5)}">${yi(o.i5)}</div><div class="s">近 5 個交易日</div></div>
-          <div><div class="k">近 20 日累計</div><div class="v ${U.cls(o.i20)}">${yi(o.i20)}</div><div class="s">近 20 個交易日</div></div>
+          <div><div class="k">法人當日買賣超</div><div class="v ${U.cls(sumV(1, 'all'))}">${yi(sumV(1, 'all'))}</div>${subl(1)}</div>
+          <div><div class="k">近 5 日買賣超</div><div class="v ${U.cls(sumV(5, 'all'))}">${yi(sumV(5, 'all'))}</div>${subl(5)}</div>
+          <div><div class="k">近 20 日累計</div><div class="v ${U.cls(sumV(20, 'all'))}">${yi(sumV(20, 'all'))}</div>${subl(20)}</div>
           <div><div class="k">成交金額</div><div class="v">${U.fmt(o.amt, 1)} 億</div><div class="s">&nbsp;</div></div></div>
         <div class="sk-card"><div class="sk-card-h">${ico('bars', 15)} 法人動向與結構</div>
           <div class="sk-3col">
@@ -126,21 +133,28 @@
               <div class="sk-note">每天平均：近 5 日${o.avg5 >= 0 ? '買' : '賣'} ${U.fmt(Math.abs(o.avg5 || 0), 1)} 億，近 20 日${o.avg20 >= 0 ? '買' : '賣'} ${U.fmt(Math.abs(o.avg20 || 0), 1)} 億</div></div>
             <div><div class="lab">連續買賣</div>${o.streak ? badge(o.streak, o.streak > 0 ? `連買 ${o.streak} 天` : `連賣 ${-o.streak} 天`) : badge(0, '—')}</div>
             <div><div class="sk-kv-h">近 5 日買賣超拆解</div>
-              ${[['外資', o.f5], ['投信', o.t5], ['自營商', o.d5]].map(([k, v]) => `<div class="sk-kv"><span>${k}</span><span class="${U.cls(v)}">${yi(v)}</span></div>`).join('')}</div>
+              ${[['外資', 'f'], ['投信', 't'], ['自營商', 'd']].map(([k, kind]) => { const v = sumV(5, kind); return `<div class="sk-kv"><span>${k}</span><span class="${U.cls(v)}">${yi(v)}</span></div>`; }).join('')}</div>
           </div></div>
         <div class="sk-card"><div class="sk-card-h">${ico('bars', 15)} 法人買賣超趨勢 <span class="r">${rng('inst', [[20, '1 個月'], [40, '2 個月'], [60, '3 個月'], [0, '全部']])}</span></div>
           ${legend([{ c: RED, t: '每日法人買賣超（左軸，紅買綠賣）', sq: true }, { c: ORANGE, t: '累計淨額（右軸，從畫面最左邊那天開始加）' }])}
           <div id="ch-inst"></div>
+          <div class="sk-sub-ch"><div class="sk-sub-ch-h">外資買賣超 <span class="muted">${U.md(IS.curDate())}</span> <b class="${U.cls(sumV(1, 'f'))}">${yi(sumV(1, 'f'))}</b></div><div id="ch-inst-f"></div></div>
+          <div class="sk-sub-ch"><div class="sk-sub-ch-h">投信買賣超 <span class="muted">${U.md(IS.curDate())}</span> <b class="${U.cls(sumV(1, 't'))}">${yi(sumV(1, 't'))}</b></div><div id="ch-inst-t"></div></div>
           <div class="sk-foot">${helpBtn('柱狀＝每天三大法人合計買賣超金額（股數 × 當日收盤價，億元）；折線＝從畫面最左邊那天開始累加的淨額。力道變化＝近 5 日每天平均 − 近 20 日每天平均。')}<span class="sk-note">滾輪放大縮小、按住拖曳左右移動 <button class="sk-mini" id="i-reset">${ico('reset', 11)} 復原</button></span></div></div>`;
       bindRng(b); bindHelp(b);
       const from = st.rng.inst ? Math.max(0, i - st.rng.inst + 1) : 0;
-      const L = [], bars = [], cum = []; let acc = 0;
-      for (let j = from; j <= i; j++) { const v = M.instDay(code, j); L.push(U.md(D.dates[j])); bars.push(v); acc += v || 0; cum.push(acc); }
-      const iz = C.combo(b.querySelector('#ch-inst'), { zoom: true, labels: L, height: 260, colorR: '#c58a22', series: [
-        { name: '法人買賣超', type: 'bar', values: bars, colorFn: (v) => (v >= 0 ? '#e0605a' : '#2ea866') },
-        { name: '累計淨額', values: cum, color: ORANGE, axis: 'r', smooth: true, lw: 2, bubble: (v) => U.sgn(v) + ' 億' }],
-        fmtL: (v) => U.fmt(v, 0) + '億', fmtR: (v) => U.fmt(v, 0) + '億', fmtTip: (s, v) => U.sgn(v) + ' 億' });
-      b.querySelector('#i-reset').onclick = () => iz.reset();
+      const U2 = unit === 'yi' ? '億' : '張', fmtA = (v) => (unit === 'yi' ? U.fmt(v, 0) : U.int(v)) + U2, fmtS = (v) => (unit === 'yi' ? U.sgn(v) : (v > 0 ? '+' : '') + U.int(v)) + ' ' + U2;
+      const chart = (el, kind, hgt) => {
+        const L = [], bars = [], cum = []; let acc = 0;
+        for (let j = from; j <= i; j++) { const v = dayV(j, kind); L.push(U.md(D.dates[j])); bars.push(v); acc += v || 0; cum.push(acc); }
+        return C.combo(el, { zoom: true, labels: L, height: hgt, colorR: '#c58a22', series: [
+          { name: '法人買賣超', type: 'bar', values: bars, colorFn: (v) => (v >= 0 ? '#e0605a' : '#2ea866') },
+          { name: '累計淨額', values: cum, color: ORANGE, axis: 'r', smooth: true, lw: 2, bubble: fmtS }],
+          fmtL: fmtA, fmtR: fmtA, fmtTip: (s, v) => fmtS(v) });
+      };
+      const iz = chart(b.querySelector('#ch-inst'), 'all', 260);
+      const fz = chart(b.querySelector('#ch-inst-f'), 'f', 190), tz = chart(b.querySelector('#ch-inst-t'), 't', 190);
+      b.querySelector('#i-reset').onclick = () => { iz.reset(); fz.reset(); tz.reset(); };
       return;
     }
     if (id === 'holder') {
@@ -209,6 +223,7 @@
         fmtL: (v) => U.int(v), fmtTip: (s, v) => U.int(v) + ' 張' });
       return;
     }
+    if (id === 'cond') { condRecord(h, b); return; }
     if (id === 'news') {
       b.innerHTML = '<div class="empty">載入中…</div>';
       Promise.all([D.get('news', 'news.json'), IS._news || (IS._news = fetch('data/stock_news.json').then((r) => r.json()).catch(() => []))]).then(([nj, old]) => {
@@ -334,6 +349,32 @@
       }
       default: b.innerHTML = '';
     }
+  }
+
+  // ═════ 條件符合紀錄 (參考站 2026-12-05): 用「我的條件」逐日重算這一檔 ═════
+  function condRecord(h, b) {
+    const code = st.code, i = IS.state.i, SC = IS.scrCheck;
+    h.innerHTML = '<a class="sk-link" id="cr-go">我的條件</a>';
+    h.querySelector('#cr-go').onclick = () => { IS.modal.close(); if (IS._scr) IS._scr.view = 'saved'; IS.go('screener'); };
+    const help = helpBtn('<ul class="sk-ul"><li>用你在「指標篩選」存成「我的條件」的每一組，逐日重算這一檔；條件只存在這台電腦的瀏覽器。</li><li>技術面用最近 300 個交易日的股價計算；籌碼面用本站每天存下的資料。</li><li>基本面條件沒有過去每一天的財報，不列入計算；組名旁的 ⓘ 會寫略過幾項。</li><li>上面的組名可以點選要顯示哪幾組（預設前 3 組），摘要和表格只看顯示中的組；選擇記在這台電腦的瀏覽器。</li><li>金框＝目前所看日期，日期加粗＝那天至少有一組符合；點任一列可以切換日期。</li></ul>');
+    const saved = (SC && U.ls(SC.KEY)) || [];
+    if (!SC || !saved.length) { b.innerHTML = `<div class="sk-note" style="padding:6px 2px 10px;font-size:14px">還沒有存任何「我的條件」。</div>${help}`; bindHelp(b); return; }
+    const showKey = 'is_cond_show';
+    let show = (U.ls(showKey) || saved.slice(0, 3).map((s) => s.name)).filter((n) => saved.some((s) => s.name === n));
+    if (!show.length) show = saved.slice(0, 3).map((s) => s.name);
+    const N = Math.min(60, i + 1);
+    const days = []; for (let j = i; j > i - N && j >= 0; j--) days.push(j);
+    const vis = saved.filter((s) => show.includes(s.name));
+    const res = vis.map((s) => days.map((j) => { try { return SC.match(s, code, j); } catch (e) { return false; } }));
+    const nFund = (s) => s.common.concat(...s.groups.map((g) => g.conds)).filter((c) => c.kind === 'fund').length;
+    const lastHit = (r) => { const k = r.indexOf(true); return k < 0 ? '—' : U.md(D.dates[days[k]]); };
+    b.innerHTML = `<div class="cr-names">${saved.map((s) => `<button class="cr-n ${show.includes(s.name) ? 'on' : ''}" data-cn="${U.esc(s.name)}">${U.esc(s.name)}${nFund(s) ? ` <span title="略過 ${nFund(s)} 項基本面條件">ⓘ</span>` : ''}</button>`).join('')}</div>
+      <div class="cr-sum">${vis.map((s, k) => `<div><div class="k">${U.esc(s.name)}</div><div class="v">${res[k].filter(Boolean).length}<small> / ${N} 天</small></div><div class="s">最近一次 ${lastHit(res[k])}${res[k][0] ? '　<b class="up">今天符合</b>' : ''}</div></div>`).join('')}</div>
+      <div class="cr-tbw"><table class="cr-tb"><thead><tr><th>日期</th>${vis.map((s) => `<th>${U.esc(s.name)}</th>`).join('')}<th>收盤</th><th>漲跌</th></tr></thead><tbody>
+        ${days.map((j, r) => { const any = res.some((x) => x[r]); const o = M.stock(code, j) || {}; return `<tr class="${j === i ? 'cur' : ''}" data-cj="${j}"><td class="${any ? 'b' : ''}">${U.ymdDash(D.dates[j])}</td>${res.map((x) => `<td class="c">${x[r] ? '<span class="cr-ok">✓</span>' : '<span class="muted">·</span>'}</td>`).join('')}<td>${o.c == null ? '—' : (+o.c).toLocaleString('en-US', { maximumFractionDigits: 2 })}</td><td class="${U.cls(o.r1)}">${U.pct(o.r1)}</td></tr>`; }).join('')}</tbody></table></div>${help}`;
+    bindHelp(b);
+    U.$$('[data-cn]', b).forEach((x) => (x.onclick = () => { const n = x.dataset.cn; const nx = show.includes(n) ? show.filter((y) => y !== n) : show.concat(n); if (!nx.length) return; U.ls(showKey, nx); rerender(); }));
+    U.$$('[data-cj]', b).forEach((tr) => (tr.onclick = () => { IS.state.i = +tr.dataset.cj; IS.render(); rerender(); }));
   }
 
   function fundRevenue(h, b) {

@@ -162,6 +162,7 @@
       const order = {}; cur.codes.forEach((c, k) => (order[c] = k));
       const { k: sk, dir } = ws.sort;
       rows.sort((a, b) => {
+        if (sk === 'order') return order[a.code] - order[b.code];
         if (sk === 'sub') { const x = (a.si == null ? 1e9 : a.si) - (b.si == null ? 1e9 : b.si); return x ? dir * x : order[a.code] - order[b.code]; }
         const va = a[sk], vb = b[sk];
         if (va == null && vb == null) return order[a.code] - order[b.code];
@@ -174,8 +175,8 @@
       const picker = `<div class="cp2 wl-pick"><button class="wl-pickbtn" id="wl-pick">＋ 觀測項目</button>
         <div class="cp2-menu" id="wl-pickm" ${ws.pick ? '' : 'hidden'}><div class="cp2-grid">${OBS.map(([g, ic, cls, items]) => `<div class="cp2-g"><div class="cp2-h ${cls}">${GI(ic)}${g}</div>${items.map(([k, l]) => `<label class="${cls}"><input type="checkbox" value="${k}" ${obs.includes(k) ? 'checked' : ''}>${l}</label>`).join('')}</div>`).join('')}</div>
         <div class="cp2-foot"><button data-def>恢復預設</button></div></div></div>`;
-      const lbody = rows.map((r) => `<tr>
-          <td class="l nm"><span class="wl-star" data-rm="${r.code}" title="從「${U.esc(cur.name)}」移除">${STAR}</span><a class="wl-name" data-stock="${r.code}">${U.esc(r.name)}</a> <span class="code">${r.code}</span></td>
+      const lbody = rows.map((r) => `<tr draggable="true" data-drag="${r.code}">
+          <td class="l nm"><span class="wl-grip" title="按住拖拉調整順序">⋮⋮</span><span class="wl-star" data-rm="${r.code}" title="從「${U.esc(cur.name)}」移除">${STAR}</span><a class="wl-name" data-stock="${r.code}">${U.esc(r.name)}</a> <span class="code">${r.code}</span></td>
           <td class="l"><a class="wl-sub" data-sub="${r.si == null ? '' : r.si}">${U.esc(r.sub)}</a></td>
           <td class="bar">${price(r.c)}</td>
           ${['rs', 'rsub', 'rm'].map((k) => `<td class="pc" data-cmp="${r.code}"><span class="${U.cls(r[k])}">${U.pct(r[k])}</span></td>`).join('')}</tr>`).join('');
@@ -184,7 +185,7 @@
         <div class="wl-l"><table class="wl-t">
           <thead><tr class="g"><th colspan="2"></th><th class="bar c gt">股價</th><th colspan="3" class="l gt pcg">漲跌幅 (%)
             <span class="wl-seg">${PERS.map(([n, l]) => `<button data-per="${n}" class="${per === n ? 'on' : ''}">${l}</button>`).join('')}</span></th></tr>
-          <tr><th class="l">股票</th>${th('sub', '子產業', 'l')}${th('c', '收盤', 'bar')}${th('rs', `${IS.ico('bars', 11)} 個股`)}${th('rsub', `${IS.ico('layers', 11)} 子產業`)}${th('rm', `${IS.ico('trend', 11)} 大盤`)}</tr></thead>
+          <tr><th class="l" data-sort="order" title="依自己拖拉的順序">股票${sk === 'order' ? '<span class="ar">≡</span>' : ''}</th>${th('sub', '子產業', 'l')}${th('c', '收盤', 'bar')}${th('rs', `${IS.ico('bars', 11)} 個股`)}${th('rsub', `${IS.ico('layers', 11)} 子產業`)}${th('rm', `${IS.ico('trend', 11)} 大盤`)}</tr></thead>
           <tbody>${lbody}</tbody></table></div>
         <div class="wl-r"><table class="wl-t">
           <thead><tr class="g"><th colspan="${Math.max(1, obs.length)}" class="l gt">觀測項目 ${picker}</th></tr>
@@ -192,6 +193,20 @@
           <tbody>${rbody}</tbody></table></div></div>`;
 
       // 排序 (股票欄不排序,同參考站)
+      // 拖拉調整順序 (參考站 2026-12-01): 放下後改成「依自己的順序」顯示,右邊觀測項目表跟著同一列
+      let dragCode = null;
+      U.$$('[data-drag]', body).forEach((tr) => {
+        tr.ondragstart = (e) => { dragCode = tr.dataset.drag; tr.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
+        tr.ondragend = () => { tr.classList.remove('dragging'); U.$$('.drop-over', body).forEach((x) => x.classList.remove('drop-over')); };
+        tr.ondragover = (e) => { if (!dragCode) return; e.preventDefault(); U.$$('.drop-over', body).forEach((x) => x.classList.remove('drop-over')); tr.classList.add('drop-over'); };
+        tr.ondrop = (e) => {
+          e.preventDefault(); const to = tr.dataset.drag; if (!dragCode || dragCode === to) return;
+          const x = WL.data(); const l = x.lists.find((y) => y.id === cur.id);
+          const seq = rows.map((r) => r.code); seq.splice(seq.indexOf(dragCode), 1); seq.splice(seq.indexOf(to), 0, dragCode);
+          l.codes = seq.concat(l.codes.filter((c) => !seq.includes(c))); WL.save(x);
+          ws.sort = { k: 'order', dir: 1 }; IS.render();
+        };
+      });
       U.$$('[data-sort]', body).forEach((t) => (t.onclick = () => {
         const k = t.dataset.sort;
         if (ws.sort.k === k) ws.sort.dir = -ws.sort.dir; else ws.sort = { k, dir: k === 'sub' ? 1 : -1 };

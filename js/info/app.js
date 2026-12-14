@@ -4,6 +4,10 @@
   const IS = window.IS, U = IS.U, D = IS.D;
   const PAGES = ['watchlist', 'screener', 'market', 'industry', 'flow', 'stocks', 'latest'];
   const CHANGELOG = [
+    ['2026-12-14', '產業觀測改版：相對強弱、資金流向一鍵切換；資金流向看子產業法人買賣超與連買連賣天數，展開看企業法人動向（買賣比例、股份買賣超比、大戶持股與近 4 週趨勢）；比較圖改新版並可「產生影片」（滾動區間／從起點累積），點右邊名稱可關掉那條線。'],
+    ['2026-12-14', '產業觀測：領先期數一樣時依各期贏大盤的幅度排序；子產業只有一家時公司只跟大盤比；在這頁搜尋股票會展開所屬子產業並標出那一家；排序、篩選、換主產業後回到表格最上面。'],
+    ['2026-12-14', '個股頁：法人買賣拆成外資、投信並可切換億元／張數；新增「條件符合紀錄」（用我的條件逐日重算）。量價圖價量分隔線可拖拉、置中按鈕、全螢幕隨視窗調整。'],
+    ['2026-12-14', '每頁日期列右邊顯示「資料更新」時間；自選清單可拖拉調整股票順序；指標篩選的我的條件可收合。'],
     ['2026-12-03', '新增「最新資訊」：政策專區（白宮、IEA、BIS，附中文翻譯）、重大新聞（Seeking Alpha、工商時報、科技新報，標出相關股票與產業）。'],
     ['2026-12-03', '自選清單改版：漲跌幅可切當日／5／10／20 日並點開走勢比較；觀測項目可自選（營收、法人、大戶、融資券）；每格可點到個股對應區塊；☆ 可選擇加入哪張清單。'],
     ['2026-12-02', '資訊整合系統上線（本地版）：自選清單、指標篩選、大盤觀測、產業觀測、產業動態、個股動態、個股頁。'],
@@ -70,8 +74,11 @@
     const pick = (x) => {
       if (!x) return;
       pop.classList.remove('show'); inp.value = ''; inp.blur();
-      if (x.t === 'stock') IS.openStock(x.c);
-      else IS.go('industry', { main: x.s.main, sub: x.s.i });
+      // 產業觀測頁搜尋股票: 直接展開所屬子產業並標出那一家 (參考站 2026-12-09);其他頁開個股頁
+      const sub = x.t === 'stock' ? D.subOf(x.c) : null;
+      if (x.t === 'stock' && IS.state.page === 'industry' && sub) IS.go('industry', { sub: sub.i, focus: true, mark: x.c });
+      else if (x.t === 'stock') IS.openStock(x.c);
+      else IS.go('industry', { main: x.s.main, sub: x.s.i, focus: true });
     };
     inp.addEventListener('input', () => { sel = -1; draw(); });
     inp.addEventListener('keydown', (e) => {
@@ -111,6 +118,9 @@
     IS.state.i = D.dates.length - 1;
     const gen = D.market && D.market._meta ? D.market._meta.generatedAt : '';
     document.getElementById('is-updated').textContent = `最後更新 ${gen ? gen.slice(0, 16).replace('T', ' ') : U.ymdDash(D.idx.lastDate)}`;
+    // 參考站 2026-12-14: 每一頁日期列右邊顯示「資料更新」時間 (網站資料最後一次更新)
+    const du = document.getElementById('is-dataupd');
+    if (du) du.textContent = gen ? `資料更新：${+gen.slice(5, 7)}/${+gen.slice(8, 10)} ${gen.slice(11, 16)}` : '';
     IS.go((location.hash || '#watchlist').slice(1));
     window.addEventListener('hashchange', () => { const pg = location.hash.slice(1); if (pg !== IS.state.page) IS.go(pg); });
   }
