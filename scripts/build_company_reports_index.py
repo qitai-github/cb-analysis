@@ -177,9 +177,18 @@ def build_index(root_folder_id: str, verbose: bool = False) -> dict:
             skipped_no_v += 1
             continue
 
-        # 列 V 內檔案
-        v_files = drive.list_children(latest_v["id"])
-        png_id, pdf_id = find_files(v_files, code)
+        # 列 V 內檔案;最新版本若是還沒放檔的空殼(產報告中),往前退到有檔的版本
+        cands = sorted((f for f in sub if ver_key(f["name"])),
+                       key=lambda f: ver_key(f["name"]), reverse=True)
+        png_id = pdf_id = None
+        for cand in cands:
+            v_files = drive.list_children(cand["id"])
+            png_id, pdf_id = find_files(v_files, code)
+            if png_id or pdf_id:
+                if cand["id"] != latest_v["id"] and verbose:
+                    log(f"  [{i}/{len(companies)}] {folder_name}/{latest_v['name']} 無檔,退用 {cand['name']}")
+                latest_v = cand
+                break
         if not png_id and not pdf_id:
             if verbose:
                 log(f"  [{i}/{len(companies)}] {folder_name}/{latest_v['name']} "
